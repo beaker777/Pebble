@@ -6,6 +6,7 @@ import { stdin as input, stdout as output } from 'node:process';
 const VOLUMES = [
   { id: 'mysql', label: '01 · MySQL', chapters: ['Basic', 'Infrastructure', 'Storage Engine'] },
   { id: 'rag', label: '02 · RAG', chapters: [] },
+  { id: 'redis', label: '03 · Redis', chapters: [] },
 ];
 
 const rl = readline.createInterface({ input, output });

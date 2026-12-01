@@ -1,4 +1,4 @@
-export type VolumeId = 'mysql' | 'rag';
+export type VolumeId = 'mysql' | 'rag' | 'redis';
 
 export interface ChapterMeta {
   title: string;
@@ -22,7 +22,7 @@ export interface VolumeMeta {
   stageAccent: string;
   clothName: string;
   edition: string;
-  designKey: 'mysql' | 'rag';
+  designKey: 'mysql' | 'rag' | 'redis';
   chapters: ChapterMeta[];
 }
 
@@ -68,6 +68,26 @@ export const VOLUMES: VolumeMeta[] = [
     clothName: 'Prussian Indigo Linen',
     edition: 'First Edition',
     designKey: 'rag',
+    chapters: [],
+  },
+  {
+    id: 'redis',
+    number: '03',
+    title: 'Redis',
+    subtitle: 'In-Memory Data Structures & Caching',
+    authorLine: 'Florentine Marbled Edition',
+    description: '剖析单线程 I/O 多路复用事件循环、跳表与 SDS 底层数据结构、RDB/AOF 混合持久化、16384 集群哈希槽以及高并发缓存架构实践。',
+    coverBg: '#6B2421',
+    coverText: '#F5EFE2',
+    coverAccent: '#C69747',
+    spineBg: '#5C201E',
+    spineText: '#1F1816',
+    spineAccent: '#F5EFE2',
+    stageBg: '#1D1312',
+    stageAccent: '#EDE0C9',
+    clothName: 'Ebru Marbled Paper',
+    edition: 'First Edition',
+    designKey: 'redis',
     chapters: [],
   },
 ];

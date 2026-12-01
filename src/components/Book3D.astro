@@ -250,6 +250,127 @@ const isHero = size === 'hero';
         </div>
       </div>
     )}
+
+    {/* ---------- 03. Redis: Florentine Crimson Ebru Marbled Paper + SkipList & Engine Bookplate ---------- */}
+    {volume.designKey === 'redis' && (
+      <div class="relative z-10 w-full h-full flex flex-col items-center justify-between p-6 sm:p-7 pl-8 sm:pl-9">
+        <img
+          src="/covers/redis-ebru.jpg"
+          alt=""
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 w-full h-full object-cover"
+        />
+
+        <!-- Classical pasted antique-ivory letterpress bookplate (cartouche) -->
+        <div
+          class:list={[
+            'relative z-10 w-full max-w-[262px] bg-[#F5EFE2] text-[#221715] p-1.5 shadow-[0_4px_16px_rgba(0,0,0,0.32)]',
+            isHero ? 'mt-7' : 'mt-4',
+          ]}
+        >
+          <div class="border border-[#6B2421]/80 p-1">
+            <div class="border border-[#C69747]/70 px-4 py-4 text-center space-y-2">
+              <div class="font-mono-meta text-[7.5px] tracking-[0.26em] uppercase text-[#6B2421]">
+                NO. 03 · PEBBLE PRESS
+              </div>
+              <h3 class:list={['font-editorial font-bold tracking-[-0.015em] leading-none text-[#1D1412]', isHero ? 'text-[3.3rem]' : 'text-[2.6rem]']}>
+                Redis
+              </h3>
+              <div class="w-10 h-[1px] mx-auto bg-[#C69747] my-1.5"></div>
+              <p class="font-book-serif italic text-[12.5px] leading-snug text-[#463632]">
+                In-Memory Data Structures &amp; Caching
+              </p>
+
+              <!-- Crisp Vector Redis Signature Artwork: 4-Level ZSET SkipList + Core Engine Strip -->
+              <svg class="w-full max-w-[214px] mx-auto pt-2.5 pb-0.5" viewBox="0 0 214 100" fill="none" aria-hidden="true">
+                <!-- Level labels -->
+                <g fill="#6B2421" fill-opacity="0.6" font-family="JetBrains Mono, monospace" font-size="6.2">
+                  <text x="1" y="13">L3</text>
+                  <text x="1" y="27">L2</text>
+                  <text x="1" y="41">L1</text>
+                  <text x="1" y="55">L0</text>
+                </g>
+
+                <!-- SkipList express horizontal lanes -->
+                <line x1="18" y1="53" x2="204" y2="53" stroke="#6B2421" stroke-width="1.05" />
+                <line x1="18" y1="39" x2="204" y2="39" stroke="#C69747" stroke-opacity="0.7" stroke-width="0.95" />
+                <line x1="18" y1="25" x2="204" y2="25" stroke="#C69747" stroke-opacity="0.85" stroke-width="1.05" />
+                <line x1="18" y1="11" x2="144" y2="11" stroke="#C69747" stroke-width="1.2" />
+
+                <!-- Highlighted O(log N) search traversal path -->
+                <path
+                  d="M18 11 H144 V25 H176 V39 H204 V53"
+                  stroke="#6B2421"
+                  stroke-width="1.45"
+                  stroke-dasharray="2.5 2"
+                />
+
+                <!-- Probabilistic vertical towers -->
+                <g stroke="#6B2421" stroke-width="1.05">
+                  <line x1="18" y1="53" x2="18" y2="11" />
+                  <line x1="80" y1="53" x2="80" y2="25" />
+                  <line x1="144" y1="53" x2="144" y2="11" />
+                  <line x1="176" y1="53" x2="176" y2="25" />
+                  <line x1="204" y1="53" x2="204" y2="39" />
+                </g>
+
+                <!-- L0 baseline sorted nodes -->
+                <g fill="#6B2421">
+                  <circle cx="18" cy="53" r="2.2" />
+                  <circle cx="49" cy="53" r="2.2" />
+                  <circle cx="80" cy="53" r="2.2" />
+                  <circle cx="112" cy="53" r="2.2" />
+                  <circle cx="144" cy="53" r="2.2" />
+                  <circle cx="176" cy="53" r="2.2" />
+                  <circle cx="204" cy="53" r="2.8" fill="#C69747" stroke="#6B2421" stroke-width="1" />
+                </g>
+
+                <!-- Express tower nodes -->
+                <g fill="#C69747" stroke="#6B2421" stroke-width="0.7">
+                  <circle cx="18" cy="11" r="2.7" />
+                  <circle cx="144" cy="11" r="2.7" />
+                  <circle cx="80" cy="25" r="2.4" />
+                  <circle cx="176" cy="25" r="2.4" />
+                  <circle cx="18" cy="39" r="2.1" />
+                  <circle cx="80" cy="39" r="2.1" />
+                  <circle cx="144" cy="39" r="2.1" />
+                  <circle cx="204" cy="39" r="2.2" />
+                </g>
+
+                <!-- Divider -->
+                <line x1="8" y1="67" x2="206" y2="67" stroke="#6B2421" stroke-opacity="0.25" stroke-width="0.75" />
+
+                <!-- Redis Core Engine Architecture Strip -->
+                <g transform="translate(8, 74)">
+                  <rect x="0" y="0" width="60" height="16" stroke="#6B2421" stroke-opacity="0.65" stroke-width="0.85" />
+                  <text x="30" y="10.5" text-anchor="middle" fill="#221715" font-family="JetBrains Mono, monospace" font-size="6.4" font-weight="600">EPOLL LOOP</text>
+
+                  <rect x="69" y="0" width="60" height="16" fill="#6B2421" fill-opacity="0.1" stroke="#6B2421" stroke-width="0.95" />
+                  <text x="99" y="10.5" text-anchor="middle" fill="#6B2421" font-family="JetBrains Mono, monospace" font-size="6.4" font-weight="700">ZSET · SDS</text>
+
+                  <rect x="138" y="0" width="60" height="16" stroke="#6B2421" stroke-opacity="0.65" stroke-width="0.85" />
+                  <text x="168" y="10.5" text-anchor="middle" fill="#221715" font-family="JetBrains Mono, monospace" font-size="6.4" font-weight="600">RDB · AOF</text>
+                </g>
+              </svg>
+
+              <div class="font-mono-meta text-[7px] tracking-[0.14em] uppercase text-[#6B2421]/80 pt-0.5">
+                16,384 SLOTS · O(1) IN-MEMORY
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative z-10 mb-1">
+          <div class="w-8 h-9 rounded-[2px] bg-[#F5EFE2]/95 text-[#6B2421] flex items-center justify-center shadow-[0_2px_8px_rgba(0,0,0,0.28)]">
+            <svg class="w-4 h-5" viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="4" y="3" width="16" height="24" rx="8" />
+              <rect x="7.5" y="6.5" width="9" height="10" rx="4.5" />
+              <line x1="7.5" y1="12" x2="7.5" y2="23.5" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    )}
   </div>
 
   <!-- ======================================================================
@@ -275,27 +396,51 @@ const isHero = size === 'hero';
         class="pointer-events-none absolute inset-0 w-full h-full object-cover -scale-x-100 opacity-95"
       />
     )}
+    {volume.designKey === 'redis' && (
+      <img
+        src="/covers/redis-ebru.jpg"
+        alt=""
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 w-full h-full object-cover -scale-x-100"
+      />
+    )}
 
-    <div class="relative z-10 space-y-3.5 max-w-[220px]">
-      <svg
-        class="w-7 h-9 mx-auto opacity-85"
-        style={volume.designKey === 'rag' ? 'color: #DDA15E;' : undefined}
-        viewBox="0 0 24 30"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.6"
-      >
-        <rect x="4" y="3" width="16" height="24" rx="8" />
-        <rect x="7.5" y="6.5" width="9" height="10" rx="4.5" />
-        <line x1="7.5" y1="12" x2="7.5" y2="23.5" />
-      </svg>
-      <div class="font-mono-meta text-[8.5px] tracking-[0.2em] uppercase opacity-70">
-        PEBBLE PRESS · {volume.edition}
+    {volume.designKey === 'redis' ? (
+      <div class="relative z-10 bg-[#F5EFE2] text-[#221715] px-7 py-8 border border-[#6B2421]/65 shadow-[0_3px_14px_rgba(0,0,0,0.28)] space-y-3 max-w-[232px]">
+        <svg class="w-6 h-8 mx-auto text-[#6B2421]" viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="1.65">
+          <rect x="4" y="3" width="16" height="24" rx="8" />
+          <rect x="7.5" y="6.5" width="9" height="10" rx="4.5" />
+          <line x1="7.5" y1="12" x2="7.5" y2="23.5" />
+        </svg>
+        <div class="font-mono-meta text-[8.5px] tracking-[0.2em] uppercase text-[#6B2421]">
+          PEBBLE PRESS · {volume.edition}
+        </div>
+        <p class="font-book-serif italic text-[13px] text-[#463632] leading-snug">
+          {volume.subtitle}
+        </p>
       </div>
-      <p class="font-book-serif italic text-[13.5px] leading-snug opacity-85">
-        {volume.subtitle}
-      </p>
-    </div>
+    ) : (
+      <div class="relative z-10 space-y-3.5 max-w-[220px]">
+        <svg
+          class="w-7 h-9 mx-auto opacity-85"
+          style={volume.designKey === 'rag' ? 'color: #DDA15E;' : undefined}
+          viewBox="0 0 24 30"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+        >
+          <rect x="4" y="3" width="16" height="24" rx="8" />
+          <rect x="7.5" y="6.5" width="9" height="10" rx="4.5" />
+          <line x1="7.5" y1="12" x2="7.5" y2="23.5" />
+        </svg>
+        <div class="font-mono-meta text-[8.5px] tracking-[0.2em] uppercase opacity-70">
+          PEBBLE PRESS · {volume.edition}
+        </div>
+        <p class="font-book-serif italic text-[13.5px] leading-snug opacity-85">
+          {volume.subtitle}
+        </p>
+      </div>
+    )}
   </div>
 
   <!-- ======================================================================
@@ -362,6 +507,38 @@ const isHero = size === 'hero';
           <rect x="7.5" y="6.5" width="9" height="10" rx="4.5" />
           <line x1="7.5" y1="12" x2="7.5" y2="23.5" />
         </svg>
+      </>
+    )}
+
+    {volume.designKey === 'redis' && (
+      <>
+        <img
+          src="/covers/redis-ebru.jpg"
+          alt=""
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 w-full h-full object-cover object-left"
+        />
+        <span class="relative z-10 px-1.5 py-0.5 rounded-[1px] bg-[#F5EFE2]/95 font-mono-meta text-[8.5px] font-semibold tracking-[0.16em] text-[#6B2421] shadow-[0_1px_4px_rgba(0,0,0,0.28)]">
+          03
+        </span>
+        <div class="relative z-10 bg-[#F5EFE2] text-[#1D1412] px-2.5 py-6 border-y-2 border-[#6B2421] shadow-[0_2px_6px_rgba(0,0,0,0.32)] flex items-center justify-center">
+          <span
+            class:list={[
+              'font-editorial font-bold tracking-[0.08em] whitespace-nowrap',
+              isHero ? 'text-[22px]' : 'text-[18px]',
+            ]}
+            style="writing-mode: vertical-rl; text-orientation: mixed;"
+          >
+            Redis
+          </span>
+        </div>
+        <div class="relative z-10 w-7 h-8 rounded-[2px] bg-[#F5EFE2]/95 text-[#6B2421] flex items-center justify-center shadow-[0_1px_4px_rgba(0,0,0,0.28)]">
+          <svg class="w-[17px] h-[21px]" viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="4" y="3" width="16" height="24" rx="8" />
+            <rect x="7.5" y="6.5" width="9" height="10" rx="4.5" />
+            <line x1="7.5" y1="12" x2="7.5" y2="23.5" />
+          </svg>
+        </div>
       </>
     )}
   </div>
