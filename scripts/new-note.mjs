@@ -8,7 +8,8 @@ const VOLUMES = [
   { id: 'rag', dir: '02-RAG', label: '02 · RAG', chapters: [] },
   { id: 'redis', dir: '03-Redis', label: '03 · Redis', chapters: [] },
   { id: 'agent-basic', dir: '04-Agent-Basic', label: '04 · AI Agent Basics', chapters: [] },
-  { id: 'game-theory', dir: '05-Game-Theory', label: '05 · Game Theory', chapters: [] },
+  { id: 'juc', dir: '05-JUC', label: '05 · JUC', chapters: [] },
+  { id: 'game-theory', dir: '06-Game-Theory', label: '06 · Game Theory', chapters: [] },
 ];
 
 const rl = readline.createInterface({ input, output });

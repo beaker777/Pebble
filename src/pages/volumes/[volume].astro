@@ -6,10 +6,13 @@ import { VOLUMES, type VolumeMeta } from '../../data/volumes';
 import { buildVolumeChapters } from '../../utils/chapters';
 
 export async function getStaticPaths() {
-  return VOLUMES.map((volume) => ({
-    params: { volume: volume.id },
-    props: { volume },
-  }));
+  return VOLUMES.flatMap((volume) => [
+    { params: { volume: volume.id }, props: { volume } },
+    ...(volume.aliases ?? []).map((alias) => ({
+      params: { volume: alias },
+      props: { volume },
+    })),
+  ]);
 }
 
 interface Props {

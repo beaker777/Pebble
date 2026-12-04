@@ -555,7 +555,105 @@ const isHero = size === 'hero';
       </div>
     )}
 
-    {/* ---------- 05. Game Theory: Princeton Archival Cotton Paper + Game Tree & Nash Matrix ---------- */}
+    {/* ---------- 05. JUC: Swiss Bauhaus Cobalt Buckram + Thread Lanes, CAS Block & AQS CLH Queue ---------- */}
+    {volume.designKey === 'juc' && (
+      <div
+        class="relative z-10 w-full h-full flex flex-col justify-between p-5 sm:p-6 pl-7 sm:pl-8 text-[#F4F2EC]"
+        style="background: radial-gradient(ellipse 76% 62% at 46% 32%, #2958A6 0%, #224B8F 58%, #18366B 100%);"
+      >
+        <!-- Tactile matte buckram fine vertical-horizontal weave -->
+        <div
+          class="pointer-events-none absolute inset-0 opacity-85"
+          style="background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.022) 0px, rgba(255, 255, 255, 0.022) 1px, transparent 1px, transparent 3px), repeating-linear-gradient(90deg, rgba(8, 18, 40, 0.06) 0px, rgba(8, 18, 40, 0.06) 1px, transparent 1px, transparent 3px);"
+          aria-hidden="true"
+        ></div>
+
+        <!-- Crisp Swiss International Style inner layout -->
+        <div class="relative z-10 w-full h-full flex flex-col justify-between p-1">
+          <!-- Top Swiss Header & Massive Geometric JUC Title -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between pb-2 border-b-[1.5px] border-[#F4F2EC]/80 font-mono-meta text-[8px] tracking-[0.18em] uppercase">
+              <span class="font-semibold text-[#E8A638]">NO. 05</span>
+              <span class="text-[#F4F2EC]/80">JAVA.UTIL.CONCURRENT</span>
+            </div>
+
+            <div class="pt-0.5 flex items-end justify-between gap-2">
+              <h3
+                class:list={[
+                  'font-extrabold tracking-[-0.06em] leading-[0.84] text-[#F4F2EC]',
+                  isHero ? 'text-[5.1rem]' : 'text-[4.05rem]',
+                ]}
+              >
+                JUC
+              </h3>
+              <span class="font-mono-meta text-[7.5px] tracking-[0.16em] uppercase text-[#E8A638] pb-1">
+                LOCK · ATOMIC
+              </span>
+            </div>
+
+            <p class="text-[10px] font-semibold tracking-[0.06em] uppercase text-[#F4F2EC]/82">
+              Concurrency, Locks &amp; Executors
+            </p>
+          </div>
+
+          <!-- Centerpiece Swiss Stepped Thread Lanes + CAS Lock Block + AQS CLH Bidirectional Queue -->
+          <div class="relative my-auto py-1.5 space-y-2.5">
+            <svg class="w-full h-auto block" viewBox="0 0 296 154" fill="none" aria-hidden="true">
+              <!-- Swiss 6-column structural timing grid -->
+              <g stroke="#F4F2EC" stroke-opacity="0.18" stroke-width="0.85">
+                <line x1="0" y1="0" x2="0" y2="154" />
+                <line x1="59" y1="0" x2="59" y2="154" />
+                <line x1="118" y1="0" x2="118" y2="154" />
+                <line x1="177" y1="0" x2="177" y2="154" />
+                <line x1="236" y1="0" x2="236" y2="154" />
+                <line x1="296" y1="0" x2="296" y2="154" />
+              </g>
+
+              <!-- Lane 1 -->
+              <rect x="0" y="6" width="136" height="21" fill="#F4F2EC" fill-opacity="0.92" />
+              <rect x="148" y="6" width="82" height="21" fill="#10254B" />
+
+              <!-- Lane 2 -->
+              <rect x="46" y="36" width="174" height="21" fill="#10254B" />
+              <rect x="232" y="36" width="64" height="21" fill="#F4F2EC" fill-opacity="0.72" />
+
+              <!-- Lane 3 -->
+              <rect x="0" y="66" width="88" height="21" fill="#10254B" />
+              <rect x="100" y="66" width="196" height="21" fill="#F4F2EC" fill-opacity="0.92" />
+
+              <!-- Lane 4: Highlighted Atomic CAS Critical Section -->
+              <rect x="46" y="96" width="128" height="21" fill="#E8A638" />
+              <text x="56" y="109.5" fill="#111927" font-family="JetBrains Mono, monospace" font-size="8.4" font-weight="700" letter-spacing="0.4">CAS · STATE = 1</text>
+              <rect x="186" y="96" width="110" height="21" fill="#10254B" />
+
+              <!-- Lane 5: Contended / Parked Thread Segment -->
+              <rect x="0" y="126" width="196" height="21" fill="#10254B" />
+              <rect x="208" y="126" width="52" height="21" fill="#D65A47" />
+            </svg>
+
+            <!-- Crisp HTML AQS CLH Bidirectional FIFO Wait Queue -->
+            <div class="grid grid-cols-4 gap-1.5 pt-0.5 font-mono-meta text-[7.2px] font-semibold tracking-wider text-center">
+              <div class="border border-[#E8A638] bg-[#E8A638]/16 text-[#E8A638] py-1">HEAD</div>
+              <div class="border border-[#F4F2EC]/55 text-[#F4F2EC]/90 py-1">NODE 01</div>
+              <div class="border border-[#F4F2EC]/55 text-[#F4F2EC]/90 py-1">NODE 02</div>
+              <div class="border border-[#F4F2EC]/55 text-[#F4F2EC]/90 py-1">TAIL</div>
+            </div>
+          </div>
+
+          <!-- Bottom Swiss Colophon Strip -->
+          <div class="pt-2 border-t border-[#F4F2EC]/30 flex items-center justify-between font-mono-meta text-[7.8px] tracking-[0.16em] uppercase">
+            <span class="text-[#F4F2EC]/78">AQS · CAS · POOL</span>
+            <svg class="w-3.5 h-[18px] text-[#E8A638] shrink-0" viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="1.85">
+              <rect x="4" y="3" width="16" height="24" rx="8" />
+              <rect x="7.5" y="6.5" width="9" height="10" rx="4.5" />
+              <line x1="7.5" y1="12" x2="7.5" y2="23.5" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    )}
+
+    {/* ---------- 06. Game Theory: Princeton Archival Cotton Paper + Game Tree & Nash Matrix ---------- */}
     {volume.designKey === 'game-theory' && (
       <div
         class="relative z-10 w-full h-full flex flex-col justify-between p-5 sm:p-6 pl-7 sm:pl-8 text-[#17191D]"
@@ -573,7 +671,7 @@ const isHero = size === 'hero';
           <!-- Top Archival Strip & Editorial Title -->
           <div>
             <div class="flex items-center justify-between pb-2 border-b-[1.5px] border-[#17191D] font-mono-meta text-[7.5px] tracking-[0.2em] uppercase">
-              <span class="font-semibold text-[#9B2D26]">NO. 05</span>
+              <span class="font-semibold text-[#9B2D26]">NO. 06</span>
               <span class="text-[#17191D]/75">STRATEGY · EQUILIBRIUM</span>
             </div>
 
@@ -766,9 +864,11 @@ const isHero = size === 'hero';
               ? 'color: #DDA15E;'
               : volume.designKey === 'agent'
                 ? 'color: #DFAD63;'
-                : volume.designKey === 'game-theory'
-                  ? 'color: #9B2D26;'
-                  : undefined
+                : volume.designKey === 'juc'
+                  ? 'color: #E8A638;'
+                  : volume.designKey === 'game-theory'
+                    ? 'color: #9B2D26;'
+                    : undefined
           }
           viewBox="0 0 24 30"
           fill="none"
@@ -920,6 +1020,37 @@ const isHero = size === 'hero';
       </>
     )}
 
+    {volume.designKey === 'juc' && (
+      <>
+        <!-- Matte Swiss Cobalt Buckram Spine + Signal Amber Top Rule -->
+        <div
+          class="pointer-events-none absolute inset-0 opacity-85 z-0"
+          style="background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.022) 0px, rgba(255, 255, 255, 0.022) 1px, transparent 1px, transparent 3px), repeating-linear-gradient(90deg, rgba(8, 18, 40, 0.06) 0px, rgba(8, 18, 40, 0.06) 1px, transparent 1px, transparent 3px);"
+          aria-hidden="true"
+        ></div>
+        <div class="pointer-events-none absolute top-[62px] left-0 right-0 h-[3px] bg-[#E8A638] z-10"></div>
+        <div class="pointer-events-none absolute bottom-[62px] left-0 right-0 h-[1.5px] bg-[#F4F2EC]/35 z-10"></div>
+
+        <span class="relative z-10 font-mono-meta text-[9px] font-semibold tracking-[0.22em] uppercase text-[#E8A638]">
+          05
+        </span>
+        <span
+          class:list={[
+            'relative z-10 font-extrabold tracking-[0.12em] whitespace-nowrap text-[#F4F2EC]',
+            isHero ? 'text-[23px]' : 'text-[19px]',
+          ]}
+          style="writing-mode: vertical-rl; text-orientation: mixed;"
+        >
+          JUC
+        </span>
+        <svg class="relative z-10 w-[20px] h-[25px] text-[#E8A638]" viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="1.9">
+          <rect x="4" y="3" width="16" height="24" rx="8" />
+          <rect x="7.5" y="6.5" width="9" height="10" rx="4.5" />
+          <line x1="7.5" y1="12" x2="7.5" y2="23.5" />
+        </svg>
+      </>
+    )}
+
     {volume.designKey === 'game-theory' && (
       <>
         <!-- Homage to 1944 Princeton Press red spine label with gilt rule -->
@@ -928,7 +1059,7 @@ const isHero = size === 'hero';
         <div class="pointer-events-none absolute bottom-[62px] left-0 right-0 h-[1px] bg-[#17191D]/20 z-10"></div>
 
         <span class="relative z-10 font-mono-meta text-[9px] font-semibold tracking-[0.22em] uppercase text-[#EFE2C6]">
-          05
+          06
         </span>
         <span
           class:list={[

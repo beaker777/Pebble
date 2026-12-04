@@ -1,4 +1,4 @@
-export type VolumeId = 'mysql' | 'rag' | 'redis' | 'agent-basic' | 'game-theory';
+export type VolumeId = 'mysql' | 'rag' | 'redis' | 'agent-basic' | 'juc' | 'game-theory';
 
 export interface ChapterMeta {
   title: string;
@@ -7,6 +7,7 @@ export interface ChapterMeta {
 
 export interface VolumeMeta {
   id: VolumeId;
+  aliases?: string[];
   dirName: string;
   number: string;
   title: string;
@@ -24,7 +25,7 @@ export interface VolumeMeta {
   stageAccent: string;
   clothName: string;
   edition: string;
-  designKey: 'mysql' | 'rag' | 'redis' | 'agent' | 'game-theory';
+  designKey: 'mysql' | 'rag' | 'redis' | 'agent' | 'juc' | 'game-theory';
   chapters: ChapterMeta[];
 }
 
@@ -100,6 +101,7 @@ export const VOLUMES: VolumeMeta[] = [
   },
   {
     id: 'agent-basic',
+    aliases: ['agent'],
     dirName: '04-Agent-Basic',
     number: '04',
     title: 'AI Agent Basics',
@@ -121,9 +123,31 @@ export const VOLUMES: VolumeMeta[] = [
     chapters: [],
   },
   {
-    id: 'game-theory',
-    dirName: '05-Game-Theory',
+    id: 'juc',
+    dirName: '05-JUC',
     number: '05',
+    title: 'JUC',
+    subtitle: 'Concurrency, Locks & Executors',
+    authorLine: 'Java.Util.Concurrent',
+    description: '系统梳理 JMM 内存模型与 volatile 屏障、CAS 原子操作、AQS 同步队列与 ReentrantLock 源码、ConcurrentHashMap 并发容器及线程池工程实践。',
+    coverBg: '#224B8F',
+    coverText: '#F4F2EC',
+    coverAccent: '#E8A638',
+    accentInk: '#1E4380',
+    spineBg: '#1D417D',
+    spineText: '#F4F2EC',
+    spineAccent: '#E8A638',
+    stageBg: '#111A2B',
+    stageAccent: '#EAE7DF',
+    clothName: 'Swiss Cobalt Buckram',
+    edition: 'First Edition',
+    designKey: 'juc',
+    chapters: [],
+  },
+  {
+    id: 'game-theory',
+    dirName: '06-Game-Theory',
+    number: '06',
     title: 'Game Theory',
     subtitle: 'Equilibrium, Strategy & Rational Choice',
     authorLine: 'Princeton Monograph Edition',
