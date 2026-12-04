@@ -1,4 +1,4 @@
-export type VolumeId = 'mysql' | 'rag' | 'redis';
+export type VolumeId = 'mysql' | 'rag' | 'redis' | 'agent-basic' | 'game-theory';
 
 export interface ChapterMeta {
   title: string;
@@ -7,6 +7,7 @@ export interface ChapterMeta {
 
 export interface VolumeMeta {
   id: VolumeId;
+  dirName: string;
   number: string;
   title: string;
   subtitle: string;
@@ -15,6 +16,7 @@ export interface VolumeMeta {
   coverBg: string;
   coverText: string;
   coverAccent: string;
+  accentInk: string;
   spineBg: string;
   spineText: string;
   spineAccent: string;
@@ -22,13 +24,14 @@ export interface VolumeMeta {
   stageAccent: string;
   clothName: string;
   edition: string;
-  designKey: 'mysql' | 'rag' | 'redis';
+  designKey: 'mysql' | 'rag' | 'redis' | 'agent' | 'game-theory';
   chapters: ChapterMeta[];
 }
 
 export const VOLUMES: VolumeMeta[] = [
   {
     id: 'mysql',
+    dirName: '01-MySQL',
     number: '01',
     title: 'MySQL',
     subtitle: 'Storage Engines, B+ Trees & MVCC',
@@ -37,6 +40,7 @@ export const VOLUMES: VolumeMeta[] = [
     coverBg: '#42473B',
     coverText: '#E4C879',
     coverAccent: '#DFC06C',
+    accentInk: '#42473B',
     spineBg: '#3D4236',
     spineText: '#E4C879',
     spineAccent: '#DFC06C',
@@ -52,6 +56,7 @@ export const VOLUMES: VolumeMeta[] = [
   },
   {
     id: 'rag',
+    dirName: '02-RAG',
     number: '02',
     title: 'RAG',
     subtitle: 'Retrieval, Embeddings & Reranking',
@@ -60,6 +65,7 @@ export const VOLUMES: VolumeMeta[] = [
     coverBg: '#192B42',
     coverText: '#EFEBE0',
     coverAccent: '#DDA15E',
+    accentInk: '#192B42',
     spineBg: '#152438',
     spineText: '#EFEBE0',
     spineAccent: '#DDA15E',
@@ -72,6 +78,7 @@ export const VOLUMES: VolumeMeta[] = [
   },
   {
     id: 'redis',
+    dirName: '03-Redis',
     number: '03',
     title: 'Redis',
     subtitle: 'In-Memory Data Structures & Caching',
@@ -80,6 +87,7 @@ export const VOLUMES: VolumeMeta[] = [
     coverBg: '#6B2421',
     coverText: '#F5EFE2',
     coverAccent: '#C69747',
+    accentInk: '#6B2421',
     spineBg: '#5C201E',
     spineText: '#1F1816',
     spineAccent: '#F5EFE2',
@@ -88,6 +96,50 @@ export const VOLUMES: VolumeMeta[] = [
     clothName: 'Ebru Marbled Paper',
     edition: 'First Edition',
     designKey: 'redis',
+    chapters: [],
+  },
+  {
+    id: 'agent-basic',
+    dirName: '04-Agent-Basic',
+    number: '04',
+    title: 'AI Agent Basics',
+    subtitle: 'Foundations, Planning & Tool Use',
+    authorLine: 'Part I · Agent Basics',
+    description: '系统梳理大语言模型智能体核心基石：ReAct 推理与行动闭环、任务规划与反思、短期与长期记忆、Function Calling / MCP 工具编排及多智能体协作。',
+    coverBg: '#1D3536',
+    coverText: '#EFECE4',
+    coverAccent: '#DFAD63',
+    accentInk: '#1D4446',
+    spineBg: '#182D2E',
+    spineText: '#EFECE4',
+    spineAccent: '#DFAD63',
+    stageBg: '#101B1C',
+    stageAccent: '#E7E4DC',
+    clothName: 'Verdigris Slate Linen',
+    edition: 'First Edition',
+    designKey: 'agent',
+    chapters: [],
+  },
+  {
+    id: 'game-theory',
+    dirName: '05-Game-Theory',
+    number: '05',
+    title: 'Game Theory',
+    subtitle: 'Equilibrium, Strategy & Rational Choice',
+    authorLine: 'Princeton Monograph Edition',
+    description: '系统梳理完全与不完全信息博弈、纳什均衡、扩展式博弈树与子博弈精炼均衡、逆向归纳、机制设计及演化博弈的经典策略分析框架。',
+    coverBg: '#EAE4D7',
+    coverText: '#17191D',
+    coverAccent: '#9B2D26',
+    accentInk: '#9B2D26',
+    spineBg: '#E3DDD0',
+    spineText: '#17191D',
+    spineAccent: '#9B2D26',
+    stageBg: '#171514',
+    stageAccent: '#EAE4D7',
+    clothName: 'Princeton Archival Rag',
+    edition: 'First Edition',
+    designKey: 'game-theory',
     chapters: [],
   },
 ];

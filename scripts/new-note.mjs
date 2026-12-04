@@ -4,9 +4,11 @@ import readline from 'node:readline/promises';
 import { stdin as input, stdout as output } from 'node:process';
 
 const VOLUMES = [
-  { id: 'mysql', label: '01 · MySQL', chapters: ['Basic', 'Infrastructure', 'Storage Engine'] },
-  { id: 'rag', label: '02 · RAG', chapters: [] },
-  { id: 'redis', label: '03 · Redis', chapters: [] },
+  { id: 'mysql', dir: '01-MySQL', label: '01 · MySQL', chapters: ['Basic', 'Infrastructure', 'Storage Engine'] },
+  { id: 'rag', dir: '02-RAG', label: '02 · RAG', chapters: [] },
+  { id: 'redis', dir: '03-Redis', label: '03 · Redis', chapters: [] },
+  { id: 'agent-basic', dir: '04-Agent-Basic', label: '04 · AI Agent Basics', chapters: [] },
+  { id: 'game-theory', dir: '05-Game-Theory', label: '05 · Game Theory', chapters: [] },
 ];
 
 const rl = readline.createInterface({ input, output });
@@ -26,12 +28,20 @@ function yamlScalar(str) {
   return str;
 }
 
-function getChapterConfigPath(volId) {
-  return path.join(process.cwd(), 'src', 'content', 'notes', volId, '_chapters.yaml');
+function resolveVolDir(vol) {
+  const numbered = path.join(process.cwd(), 'src', 'content', 'notes', vol.dir);
+  if (fs.existsSync(numbered)) return vol.dir;
+  const legacy = path.join(process.cwd(), 'src', 'content', 'notes', vol.id);
+  if (fs.existsSync(legacy)) return vol.id;
+  return vol.dir;
 }
 
-function readChapterConfig(volId) {
-  const cfgPath = getChapterConfigPath(volId);
+function getChapterConfigPath(volDir) {
+  return path.join(process.cwd(), 'src', 'content', 'notes', volDir, '_chapters.yaml');
+}
+
+function readChapterConfig(volDir) {
+  const cfgPath = getChapterConfigPath(volDir);
   if (!fs.existsSync(cfgPath)) return [];
   const lines = fs.readFileSync(cfgPath, 'utf-8').split(/\r?\n/);
   const items = [];
@@ -56,8 +66,8 @@ function readChapterConfig(volId) {
   return items;
 }
 
-function writeChapterConfig(volId, items) {
-  const cfgPath = getChapterConfigPath(volId);
+function writeChapterConfig(volDir, items) {
+  const cfgPath = getChapterConfigPath(volDir);
   fs.mkdirSync(path.dirname(cfgPath), { recursive: true });
   const lines = [
     '# 章节顺序配置：按从上到下排列即为本书的 CHAPTER 01, 02, 03...',
@@ -75,12 +85,12 @@ function writeChapterConfig(volId, items) {
   fs.writeFileSync(cfgPath, lines.join('\n') + '\n', 'utf-8');
 }
 
-function collectExistingChapters(volId, defaults) {
-  const configured = readChapterConfig(volId).map((c) => c.title);
+function collectExistingChapters(volDir, defaults) {
+  const configured = readChapterConfig(volDir).map((c) => c.title);
   const ordered = configured.length > 0 ? [...configured] : [...defaults];
   const seen = new Set(ordered);
 
-  const dir = path.join(process.cwd(), 'src', 'content', 'notes', volId);
+  const dir = path.join(process.cwd(), 'src', 'content', 'notes', volDir);
   if (fs.existsSync(dir)) {
     for (const file of fs.readdirSync(dir)) {
       if (!file.endsWith('.md')) continue;
@@ -104,8 +114,9 @@ try {
 
   const volChoice = (await rl.question('\n请选择所属书籍编号 (默认 1): ')).trim() || '1';
   const vol = VOLUMES[Number(volChoice) - 1] || VOLUMES[0];
+  const volDir = resolveVolDir(vol);
 
-  const chapters = collectExistingChapters(vol.id, vol.chapters);
+  const chapters = collectExistingChapters(volDir, vol.chapters);
   console.log(`\n📂 ${vol.label} 现有章节（按当前显示顺序）：`);
   if (chapters.length === 0) {
     console.log('  (当前暂无章节，将创建本书第一章)');
@@ -124,7 +135,7 @@ try {
       await rl.question(`该章节排在第几位？(1 ~ ${chapters.length + 1}，默认排在最后 ${chapters.length + 1}): `)
     ).trim();
 
-    const cfgItems = readChapterConfig(vol.id);
+    const cfgItems = readChapterConfig(volDir);
     const baseItems = cfgItems.length > 0 ? cfgItems : chapters.map((t) => ({ title: t }));
     if (!baseItems.some((item) => item.title === chapter)) {
       const posNum = Number(posInput);
@@ -133,8 +144,8 @@ try {
           ? Math.max(0, Math.min(baseItems.length, Math.floor(posNum) - 1))
           : baseItems.length;
       baseItems.splice(insertIdx, 0, customSub ? { title: chapter, subtitle: customSub } : { title: chapter });
-      writeChapterConfig(vol.id, baseItems);
-      console.log(`📌 已将「${chapter}」写入 ${vol.id}/_chapters.yaml（第 ${insertIdx + 1} 位）`);
+      writeChapterConfig(volDir, baseItems);
+      console.log(`📌 已将「${chapter}」写入 ${volDir}/_chapters.yaml（第 ${insertIdx + 1} 位）`);
     }
   } else {
     chapter = chapters[Number(chChoice) - 1] || chapters[0];
@@ -160,7 +171,7 @@ try {
         .filter(Boolean)
     : [];
 
-  const dir = path.join(process.cwd(), 'src', 'content', 'notes', vol.id);
+  const dir = path.join(process.cwd(), 'src', 'content', 'notes', volDir);
   fs.mkdirSync(dir, { recursive: true });
 
   // Compute next order inside the selected chapter + unique numeric file prefix

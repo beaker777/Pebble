@@ -55,10 +55,12 @@ export function buildVolumeChapters(
     });
   }
 
-  // Resolve declared chapter list: prefer `<volume>/_chapters.yaml`, fallback to `volume.chapters`
-  const configEntry = allChapterConfigs.find(
-    (entry) => entry.id.split(/[/\\]/)[0] === volume.id
-  );
+  // Resolve declared chapter list: prefer `<dirName>/_chapters.yaml`, fallback to `volume.chapters`
+  const expectedDirKey = volume.dirName.replace(/^\d+-/, '').toLowerCase();
+  const configEntry = allChapterConfigs.find((entry) => {
+    const key = entry.id.split(/[/\\]/)[0].replace(/^\d+-/, '').toLowerCase();
+    return key === volume.id || key === expectedDirKey;
+  });
   const declaredChapters: ChapterMeta[] =
     configEntry && configEntry.data.chapters.length > 0
       ? configEntry.data.chapters

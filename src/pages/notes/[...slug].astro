@@ -32,7 +32,7 @@ const prevEntry = currentIdx > 0 ? flatArticles[currentIdx - 1] : null;
 const nextEntry = currentIdx >= 0 && currentIdx < flatArticles.length - 1 ? flatArticles[currentIdx + 1] : null;
 
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
-const accentInk = volume.coverBg;
+const accentInk = volume.accentInk;
 const chapterLabel = currentEntry ? String(currentEntry.chapterIndex).padStart(2, '0') : '01';
 const sectionCode = currentEntry?.sectionCode || '1.1';
 const chapterTitle = currentEntry?.chapterTitle || note.data.chapter;

@@ -19,7 +19,7 @@ export const GET: APIRoute = async () => {
         volume: vol.id,
         volumeNumber: `VOL. ${vol.number}`,
         volumeTitle: vol.title,
-        volumeColor: vol.coverBg,
+        volumeColor: vol.accentInk,
         chapter: entry.chapterTitle,
         sectionCode: entry.sectionCode,
         tags: entry.note.data.tags,

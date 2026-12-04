@@ -24,7 +24,7 @@ const [allNotes, allChapterConfigs] = await Promise.all([
 const { chapters, flatArticles } = buildVolumeChapters(volume, allNotes, allChapterConfigs);
 
 const firstArticle = flatArticles[0];
-const accentInk = volume.coverBg;
+const accentInk = volume.accentInk;
 ---
 
 <BaseLayout title={`${volume.title} — Pebble Press`}>
@@ -148,7 +148,7 @@ const accentInk = volume.coverBg;
             [ EMPTY VOLUME · 待编排 ]
           </div>
           <p class="text-[14.5px] text-[#4a4f57]">
-            本册尚未收录笔记，在 <code class="font-mono-meta text-xs bg-[#d4d7cf] text-[#272a2e] px-1.5 py-0.5 rounded">src/content/notes/{volume.id}/</code> 添加 Markdown 文件后即自动生成章节目录。
+            本册尚未收录笔记，在 <code class="font-mono-meta text-xs bg-[#d4d7cf] text-[#272a2e] px-1.5 py-0.5 rounded">src/content/notes/{volume.dirName}/</code> 添加 Markdown 文件后即自动生成章节目录。
           </p>
         </div>
       ) : (
