@@ -1,4 +1,4 @@
-export type VolumeId = 'mysql' | 'rag' | 'redis' | 'agent-basic' | 'juc' | 'game-theory';
+export type VolumeId = 'mysql' | 'rag' | 'redis' | 'agent-basic' | 'juc' | 'jvm' | 'game-theory';
 
 export interface ChapterMeta {
   title: string;
@@ -25,7 +25,7 @@ export interface VolumeMeta {
   stageAccent: string;
   clothName: string;
   edition: string;
-  designKey: 'mysql' | 'rag' | 'redis' | 'agent' | 'juc' | 'game-theory';
+  designKey: 'mysql' | 'rag' | 'redis' | 'agent' | 'juc' | 'jvm' | 'game-theory';
   chapters: ChapterMeta[];
 }
 
@@ -145,9 +145,31 @@ export const VOLUMES: VolumeMeta[] = [
     chapters: [],
   },
   {
-    id: 'game-theory',
-    dirName: '06-Game-Theory',
+    id: 'jvm',
+    dirName: '06-JVM',
     number: '06',
+    title: 'JVM',
+    subtitle: 'Memory Model, Bytecode & GC',
+    authorLine: 'HotSpot Virtual Machine',
+    description: '系统剖析类加载与双亲委派、运行时数据区与对象内存布局、可达性分析与三色标记、CMS/G1/ZGC 垃圾回收器、JIT 即时编译及线上 OOM 调优实战。',
+    coverBg: '#261E1A',
+    coverText: '#F2ECE0',
+    coverAccent: '#E39B4B',
+    accentInk: '#7A421D',
+    spineBg: '#1F1815',
+    spineText: '#F2ECE0',
+    spineAccent: '#E39B4B',
+    stageBg: '#15110F',
+    stageAccent: '#ECE4D6',
+    clothName: 'Espresso Bronze Cloth',
+    edition: 'First Edition',
+    designKey: 'jvm',
+    chapters: [],
+  },
+  {
+    id: 'game-theory',
+    dirName: '07-Game-Theory',
+    number: '07',
     title: 'Game Theory',
     subtitle: 'Equilibrium, Strategy & Rational Choice',
     authorLine: 'Princeton Monograph Edition',
