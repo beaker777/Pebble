@@ -23,8 +23,8 @@ const notes = defineCollection({
     title: z.string(),
     subtitle: z.string().optional(),
     volume: z
-      .enum(['mysql', 'rag', 'redis', 'agent', 'agent-basic', 'juc', 'jvm', 'game-theory'])
-      .transform((v) => (v === 'agent' ? 'agent-basic' : v)),
+      .enum(['mysql', 'rag', 'redis', 'agent', 'agent-basic', 'juc', 'es', 'elasticsearch', 'jvm', 'game-theory'])
+      .transform((v) => (v === 'agent' ? 'agent-basic' : v === 'es' ? 'elasticsearch' : v)),
     chapter: z.string().default('核心专题'),
     chapterOrder: z.number().optional(),
     order: z.number().default(99),

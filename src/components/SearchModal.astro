@@ -35,6 +35,8 @@
 </div>
 
 <script>
+  import { navigate } from 'astro:transitions/client';
+
   interface SearchItem {
     slug: string;
     title: string;
@@ -48,12 +50,7 @@
   }
 
   let cache: SearchItem[] | null = null;
-  let activeIndex = 0;
-  let currentMatches: SearchItem[] = [];
-
-  const modal = document.getElementById('search-modal');
-  const input = document.getElementById('search-input') as HTMLInputElement | null;
-  const resultsEl = document.getElementById('search-results');
+  let searchAc: AbortController | null = null;
 
   async function loadIndex(): Promise<SearchItem[]> {
     if (cache) return cache;
@@ -69,115 +66,144 @@
       .replace(/>/g, '&gt;');
   }
 
-  function renderResults(items: SearchItem[], query: string) {
-    if (!resultsEl) return;
-    currentMatches = items;
-    activeIndex = 0;
+  function initSearchModal() {
+    searchAc?.abort();
+    searchAc = new AbortController();
+    const { signal } = searchAc;
 
-    if (items.length === 0) {
-      resultsEl.innerHTML = `<div class="px-4 py-10 text-center text-xs text-[#6c7380]">无匹配结果 “${escapeHtml(query)}”</div>`;
-      return;
+    let activeIndex = 0;
+    let currentMatches: SearchItem[] = [];
+
+    const modal = document.getElementById('search-modal');
+    const input = document.getElementById('search-input') as HTMLInputElement | null;
+    const resultsEl = document.getElementById('search-results');
+
+    function renderResults(items: SearchItem[], query: string) {
+      if (!resultsEl) return;
+      currentMatches = items;
+      activeIndex = 0;
+
+      if (items.length === 0) {
+        resultsEl.innerHTML = `<div class="px-4 py-10 text-center text-xs text-[#6c7380]">无匹配结果 “${escapeHtml(query)}”</div>`;
+        return;
+      }
+
+      resultsEl.innerHTML = items
+        .map(
+          (item, idx) => `
+          <a
+            href="/notes/${item.slug}"
+            data-search-idx="${idx}"
+            class="search-row block px-4 py-3 transition ${idx === 0 ? 'bg-[#d8dad3]' : 'hover:bg-[#dfe1da]'}"
+          >
+            <div class="flex items-center gap-2 min-w-0 mb-0.5">
+              <span class="inline-block w-2 h-2 rounded-full shrink-0" style="background:${item.volumeColor};"></span>
+              <span class="font-mono-meta text-[11px] text-[#5f646d] truncate">${escapeHtml(item.volumeTitle)} · ${escapeHtml(item.chapter)} · ${escapeHtml(item.sectionCode)}</span>
+            </div>
+            <div class="font-note-heading text-sm font-semibold text-[#1b1e23]">${escapeHtml(item.title)}</div>
+          </a>
+        `
+        )
+        .join('');
     }
 
-    resultsEl.innerHTML = items
-      .map(
-        (item, idx) => `
-        <a
-          href="/notes/${item.slug}"
-          data-search-idx="${idx}"
-          class="search-row block px-4 py-3 transition ${idx === 0 ? 'bg-[#d8dad3]' : 'hover:bg-[#dfe1da]'}"
-        >
-          <div class="flex items-center gap-2 min-w-0 mb-0.5">
-            <span class="inline-block w-2 h-2 rounded-full shrink-0" style="background:${item.volumeColor};"></span>
-            <span class="font-mono-meta text-[11px] text-[#5f646d] truncate">${escapeHtml(item.volumeTitle)} · ${escapeHtml(item.chapter)} · ${escapeHtml(item.sectionCode)}</span>
-          </div>
-          <div class="font-note-heading text-sm font-semibold text-[#1b1e23]">${escapeHtml(item.title)}</div>
-        </a>
-      `
-      )
-      .join('');
-  }
+    function updateHighlight() {
+      const rows = resultsEl?.querySelectorAll('.search-row');
+      if (!rows) return;
+      rows.forEach((row, idx) => {
+        if (idx === activeIndex) {
+          row.classList.add('bg-[#d8dad3]');
+          row.scrollIntoView({ block: 'nearest' });
+        } else {
+          row.classList.remove('bg-[#d8dad3]');
+        }
+      });
+    }
 
-  function updateHighlight() {
-    const rows = resultsEl?.querySelectorAll('.search-row');
-    if (!rows) return;
-    rows.forEach((row, idx) => {
-      if (idx === activeIndex) {
-        row.classList.add('bg-[#d8dad3]');
-        row.scrollIntoView({ block: 'nearest' });
-      } else {
-        row.classList.remove('bg-[#d8dad3]');
+    function handleQuery(raw: string, all: SearchItem[]) {
+      const q = raw.trim().toLowerCase();
+      if (!q) {
+        renderResults(all.slice(0, 8), '');
+        return;
       }
+      const matched = all.filter((item) => {
+        const hay = `${item.title} ${item.volumeTitle} ${item.chapter} ${item.tags.join(' ')}`.toLowerCase();
+        return hay.includes(q);
+      });
+      renderResults(matched.slice(0, 12), raw);
+    }
+
+    async function openSearch() {
+      if (!modal || !input) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      input.focus();
+      const all = await loadIndex();
+      handleQuery(input.value, all);
+    }
+
+    function closeSearch() {
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.querySelectorAll('[data-open-search]').forEach((btn) => {
+      btn.addEventListener('click', openSearch, { signal });
     });
+
+    modal?.addEventListener(
+      'click',
+      (e) => {
+        if (e.target === modal) closeSearch();
+      },
+      { signal }
+    );
+
+    input?.addEventListener(
+      'input',
+      async () => {
+        const all = await loadIndex();
+        handleQuery(input.value, all);
+      },
+      { signal }
+    );
+
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          if (modal?.classList.contains('hidden')) {
+            openSearch();
+          } else {
+            closeSearch();
+          }
+          return;
+        }
+
+        if (modal && !modal.classList.contains('hidden')) {
+          if (e.key === 'Escape') {
+            e.stopPropagation();
+            closeSearch();
+          } else if (e.key === 'ArrowDown' && currentMatches.length > 0) {
+            e.preventDefault();
+            activeIndex = (activeIndex + 1) % currentMatches.length;
+            updateHighlight();
+          } else if (e.key === 'ArrowUp' && currentMatches.length > 0) {
+            e.preventDefault();
+            activeIndex = (activeIndex - 1 + currentMatches.length) % currentMatches.length;
+            updateHighlight();
+          } else if (e.key === 'Enter' && currentMatches[activeIndex]) {
+            e.preventDefault();
+            closeSearch();
+            navigate(`/notes/${currentMatches[activeIndex].slug}`);
+          }
+        }
+      },
+      { signal }
+    );
   }
 
-  async function openSearch() {
-    if (!modal || !input) return;
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-    input.focus();
-    const all = await loadIndex();
-    handleQuery(input.value, all);
-  }
-
-  function closeSearch() {
-    if (!modal) return;
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
-  }
-
-  function handleQuery(raw: string, all: SearchItem[]) {
-    const q = raw.trim().toLowerCase();
-    if (!q) {
-      renderResults(all.slice(0, 8), '');
-      return;
-    }
-    const matched = all.filter((item) => {
-      const hay = `${item.title} ${item.volumeTitle} ${item.chapter} ${item.tags.join(' ')}`.toLowerCase();
-      return hay.includes(q);
-    });
-    renderResults(matched.slice(0, 12), raw);
-  }
-
-  document.querySelectorAll('[data-open-search]').forEach((btn) => {
-    btn.addEventListener('click', openSearch);
-  });
-
-  modal?.addEventListener('click', (e) => {
-    if (e.target === modal) closeSearch();
-  });
-
-  input?.addEventListener('input', async () => {
-    const all = await loadIndex();
-    handleQuery(input.value, all);
-  });
-
-  document.addEventListener('keydown', (e) => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
-      if (modal?.classList.contains('hidden')) {
-        openSearch();
-      } else {
-        closeSearch();
-      }
-      return;
-    }
-
-    if (modal && !modal.classList.contains('hidden')) {
-      if (e.key === 'Escape') {
-        closeSearch();
-      } else if (e.key === 'ArrowDown' && currentMatches.length > 0) {
-        e.preventDefault();
-        activeIndex = (activeIndex + 1) % currentMatches.length;
-        updateHighlight();
-      } else if (e.key === 'ArrowUp' && currentMatches.length > 0) {
-        e.preventDefault();
-        activeIndex = (activeIndex - 1 + currentMatches.length) % currentMatches.length;
-        updateHighlight();
-      } else if (e.key === 'Enter' && currentMatches[activeIndex]) {
-        e.preventDefault();
-        window.location.href = `/notes/${currentMatches[activeIndex].slug}`;
-      }
-    }
-  });
+  document.addEventListener('astro:page-load', initSearchModal);
 </script>

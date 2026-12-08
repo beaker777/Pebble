@@ -278,94 +278,119 @@ const chapterTitle = currentEntry?.chapterTitle || note.data.chapter;
 </BaseLayout>
 
 <script>
-  const btn = document.getElementById('toggle-mastery-btn');
-  const currentSlug = btn?.getAttribute('data-current-slug') || '';
+  let noteAc: AbortController | null = null;
+  let noteObserver: IntersectionObserver | null = null;
 
-  function syncNoteMastery() {
-    const mastered = new Set(window.PebbleMastery?.getAll() || []);
-    const isDone = mastered.has(currentSlug);
+  function initNotePage() {
+    noteAc?.abort();
+    noteObserver?.disconnect();
+    noteObserver = null;
 
-    if (btn) {
-      if (isDone) {
-        btn.textContent = '✓ 已掌握';
-        btn.className = 'inline-flex items-center justify-center gap-2 px-4 py-2 font-mono-meta text-[11px] tracking-[0.1em] uppercase border border-[#244237] bg-[#244237] text-[#e4e5e0] hover:opacity-90 transition cursor-pointer';
-      } else {
-        btn.textContent = '标记为已掌握';
-        btn.className = 'inline-flex items-center justify-center gap-2 px-4 py-2 font-mono-meta text-[11px] tracking-[0.1em] uppercase border border-[#272a2e] text-[#272a2e] hover:bg-[#272a2e] hover:text-[#e4e5e0] transition cursor-pointer';
+    const btn = document.getElementById('toggle-mastery-btn');
+    const progressBar = document.getElementById('reading-progress-bar');
+    if (!btn && !progressBar) return;
+
+    noteAc = new AbortController();
+    const { signal } = noteAc;
+    const currentSlug = btn?.getAttribute('data-current-slug') || '';
+
+    function syncNoteMastery() {
+      const mastered = new Set(window.PebbleMastery?.getAll() || []);
+      const isDone = mastered.has(currentSlug);
+
+      if (btn) {
+        if (isDone) {
+          btn.textContent = '✓ 已掌握';
+          btn.className = 'inline-flex items-center justify-center gap-2 px-4 py-2 font-mono-meta text-[11px] tracking-[0.1em] uppercase border border-[#244237] bg-[#244237] text-[#e4e5e0] hover:opacity-90 transition cursor-pointer';
+        } else {
+          btn.textContent = '标记为已掌握';
+          btn.className = 'inline-flex items-center justify-center gap-2 px-4 py-2 font-mono-meta text-[11px] tracking-[0.1em] uppercase border border-[#272a2e] text-[#272a2e] hover:bg-[#272a2e] hover:text-[#e4e5e0] transition cursor-pointer';
+        }
       }
+
+      document.querySelectorAll('[data-sidebar-check]').forEach((el) => {
+        const slug = el.getAttribute('data-sidebar-check') || '';
+        el.textContent = mastered.has(slug) ? '✓' : '';
+      });
     }
 
-    document.querySelectorAll('[data-sidebar-check]').forEach((el) => {
-      const slug = el.getAttribute('data-sidebar-check') || '';
-      el.textContent = mastered.has(slug) ? '✓' : '';
-    });
-  }
-
-  btn?.addEventListener('click', () => {
-    if (!currentSlug) return;
-    window.PebbleMastery?.toggle(currentSlug);
-  });
-
-  syncNoteMastery();
-  window.addEventListener('pebble:mastery-changed', syncNoteMastery);
-
-  // Reading Progress Bar
-  const progressBar = document.getElementById('reading-progress-bar');
-  function updateProgress() {
-    if (!progressBar) return;
-    const scrollTop = window.scrollY;
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
-    progressBar.style.width = `${pct.toFixed(1)}%`;
-  }
-  window.addEventListener('scroll', updateProgress, { passive: true });
-  updateProgress();
-
-  // Scroll-Spy TOC
-  const tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
-  const headingEls = tocLinks
-    .map((a) => document.getElementById(a.getAttribute('data-toc-link') || ''))
-    .filter((el): el is HTMLElement => Boolean(el));
-
-  if (headingEls.length > 0 && 'IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.find((e) => e.isIntersecting);
-        if (!visible) return;
-        const id = visible.target.id;
-        tocLinks.forEach((link) => {
-          const isAct = link.getAttribute('data-toc-link') === id;
-          link.classList.toggle('text-[#1b1e23]', isAct);
-          link.classList.toggle('font-medium', isAct);
-          link.classList.toggle('text-[#5f646d]', !isAct);
-        });
+    btn?.addEventListener(
+      'click',
+      () => {
+        if (!currentSlug) return;
+        window.PebbleMastery?.toggle(currentSlug);
       },
-      { rootMargin: '-80px 0px -70% 0px' }
+      { signal }
     );
-    headingEls.forEach((h) => observer.observe(h));
+
+    syncNoteMastery();
+    window.addEventListener('pebble:mastery-changed', syncNoteMastery, { signal });
+
+    // Reading Progress Bar
+    function updateProgress() {
+      if (!progressBar) return;
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+      progressBar.style.width = `${pct.toFixed(1)}%`;
+    }
+    window.addEventListener('scroll', updateProgress, { passive: true, signal });
+    updateProgress();
+
+    // Scroll-Spy TOC
+    const tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
+    const headingEls = tocLinks
+      .map((a) => document.getElementById(a.getAttribute('data-toc-link') || ''))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (headingEls.length > 0 && 'IntersectionObserver' in window) {
+      noteObserver = new IntersectionObserver(
+        (entries) => {
+          const visible = entries.find((e) => e.isIntersecting);
+          if (!visible) return;
+          const id = visible.target.id;
+          tocLinks.forEach((link) => {
+            const isAct = link.getAttribute('data-toc-link') === id;
+            link.classList.toggle('text-[#1b1e23]', isAct);
+            link.classList.toggle('font-medium', isAct);
+            link.classList.toggle('text-[#5f646d]', !isAct);
+          });
+        },
+        { rootMargin: '-80px 0px -70% 0px' }
+      );
+      headingEls.forEach((h) => noteObserver?.observe(h));
+    }
+
+    // Copy Button on Code Exhibits (idempotent across transitions)
+    document.querySelectorAll('#article-prose pre').forEach((pre) => {
+      if (pre.parentElement?.classList.contains('code-block-wrap')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'code-block-wrap group';
+      pre.parentNode?.insertBefore(wrap, pre);
+      wrap.appendChild(pre);
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.textContent = 'COPY';
+      copyBtn.className = 'absolute top-2.5 right-2.5 font-mono-meta text-[10px] tracking-[0.12em] px-2 py-0.5 rounded-[3px] bg-[#e4e5e0]/90 text-[#595e66] hover:text-[#1b1e23] border border-[#bfc2ba] opacity-70 group-hover:opacity-100 transition cursor-pointer';
+      copyBtn.addEventListener('click', async () => {
+        const code = pre.querySelector('code')?.textContent || pre.textContent || '';
+        try {
+          await navigator.clipboard.writeText(code);
+          copyBtn.textContent = 'COPIED ✓';
+          setTimeout(() => (copyBtn.textContent = 'COPY'), 1500);
+        } catch {
+          copyBtn.textContent = 'ERROR';
+        }
+      });
+      wrap.appendChild(copyBtn);
+    });
   }
 
-  // Copy Button on Code Exhibits
-  document.querySelectorAll('#article-prose pre').forEach((pre) => {
-    const wrap = document.createElement('div');
-    wrap.className = 'code-block-wrap group';
-    pre.parentNode?.insertBefore(wrap, pre);
-    wrap.appendChild(pre);
-
-    const copyBtn = document.createElement('button');
-    copyBtn.type = 'button';
-    copyBtn.textContent = 'COPY';
-    copyBtn.className = 'absolute top-2.5 right-2.5 font-mono-meta text-[10px] tracking-[0.12em] px-2 py-0.5 rounded-[3px] bg-[#e4e5e0]/90 text-[#595e66] hover:text-[#1b1e23] border border-[#bfc2ba] opacity-70 group-hover:opacity-100 transition cursor-pointer';
-    copyBtn.addEventListener('click', async () => {
-      const code = pre.querySelector('code')?.textContent || pre.textContent || '';
-      try {
-        await navigator.clipboard.writeText(code);
-        copyBtn.textContent = 'COPIED ✓';
-        setTimeout(() => (copyBtn.textContent = 'COPY'), 1500);
-      } catch {
-        copyBtn.textContent = 'ERROR';
-      }
-    });
-    wrap.appendChild(copyBtn);
+  document.addEventListener('astro:page-load', initNotePage);
+  document.addEventListener('astro:before-swap', () => {
+    noteAc?.abort();
+    noteObserver?.disconnect();
+    noteObserver = null;
   });
 </script>

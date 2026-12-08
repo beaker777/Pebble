@@ -1,4 +1,12 @@
-export type VolumeId = 'mysql' | 'rag' | 'redis' | 'agent-basic' | 'juc' | 'jvm' | 'game-theory';
+export type VolumeId =
+  | 'mysql'
+  | 'rag'
+  | 'redis'
+  | 'agent-basic'
+  | 'juc'
+  | 'elasticsearch'
+  | 'jvm'
+  | 'game-theory';
 
 export interface ChapterMeta {
   title: string;
@@ -25,7 +33,7 @@ export interface VolumeMeta {
   stageAccent: string;
   clothName: string;
   edition: string;
-  designKey: 'mysql' | 'rag' | 'redis' | 'agent' | 'juc' | 'jvm' | 'game-theory';
+  designKey: 'mysql' | 'rag' | 'redis' | 'agent' | 'juc' | 'elasticsearch' | 'jvm' | 'game-theory';
   chapters: ChapterMeta[];
 }
 
@@ -117,7 +125,7 @@ export const VOLUMES: VolumeMeta[] = [
     spineAccent: '#DFAD63',
     stageBg: '#101B1C',
     stageAccent: '#E7E4DC',
-    clothName: 'Verdigris Slate Linen',
+    clothName: 'Mineral Verdigris Washi',
     edition: 'First Edition',
     designKey: 'agent',
     chapters: [],
@@ -139,15 +147,38 @@ export const VOLUMES: VolumeMeta[] = [
     spineAccent: '#E8A638',
     stageBg: '#111A2B',
     stageAccent: '#EAE7DF',
-    clothName: 'Swiss Cobalt Buckram',
+    clothName: 'Swiss Cobalt Felt Board',
     edition: 'First Edition',
     designKey: 'juc',
     chapters: [],
   },
   {
-    id: 'jvm',
-    dirName: '06-JVM',
+    id: 'elasticsearch',
+    aliases: ['es'],
+    dirName: '06-Elasticsearch',
     number: '06',
+    title: 'Elasticsearch',
+    subtitle: 'Inverted Index, Lucene & Sharding',
+    authorLine: 'Distributed Search Engine',
+    description: '系统剖析 Lucene 倒排索引与 FST 词典、BM25 相关性评分、近实时写入（Translog / Refresh / Flush）、分片路由与深度分页等分布式检索核心原理。',
+    coverBg: '#C88F35',
+    coverText: '#171A1D',
+    coverAccent: '#0F5D61',
+    accentInk: '#9A6818',
+    spineBg: '#BA822B',
+    spineText: '#171A1D',
+    spineAccent: '#171A1D',
+    stageBg: '#1A150E',
+    stageAccent: '#EFE4CE',
+    clothName: 'Tuscan Ochre Mulberry',
+    edition: 'First Edition',
+    designKey: 'elasticsearch',
+    chapters: [],
+  },
+  {
+    id: 'jvm',
+    dirName: '07-JVM',
+    number: '07',
     title: 'JVM',
     subtitle: 'Memory Model, Bytecode & GC',
     authorLine: 'HotSpot Virtual Machine',
@@ -161,15 +192,15 @@ export const VOLUMES: VolumeMeta[] = [
     spineAccent: '#E39B4B',
     stageBg: '#15110F',
     stageAccent: '#ECE4D6',
-    clothName: 'Espresso Bronze Cloth',
+    clothName: 'Espresso Morocco Leather',
     edition: 'First Edition',
     designKey: 'jvm',
     chapters: [],
   },
   {
     id: 'game-theory',
-    dirName: '07-Game-Theory',
-    number: '07',
+    dirName: '08-Game-Theory',
+    number: '08',
     title: 'Game Theory',
     subtitle: 'Equilibrium, Strategy & Rational Choice',
     authorLine: 'Princeton Monograph Edition',
@@ -183,7 +214,7 @@ export const VOLUMES: VolumeMeta[] = [
     spineAccent: '#9B2D26',
     stageBg: '#171514',
     stageAccent: '#EAE4D7',
-    clothName: 'Princeton Archival Rag',
+    clothName: 'Handmade Laid Cotton Rag',
     edition: 'First Edition',
     designKey: 'game-theory',
     chapters: [],

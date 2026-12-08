@@ -3,26 +3,28 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Book3D from '../components/Book3D.astro';
 import { getCollection } from 'astro:content';
 import { VOLUMES } from '../data/volumes';
+import { computeVolumeStatsMap, MIN_DEPTH_RATIO } from '../utils/bookThickness';
 
 const allNotes = await getCollection('notes');
-const countByVolume: Record<string, number> = {};
-for (const note of allNotes) {
-  countByVolume[note.data.volume] = (countByVolume[note.data.volume] || 0) + 1;
-}
+const statsByVolume = computeVolumeStatsMap(allNotes);
 
 const initialVol = VOLUMES[0];
 
-const volumePayloads = VOLUMES.map((v) => ({
-  id: v.id,
-  number: v.number,
-  title: v.title,
-  subtitle: v.subtitle,
-  coverBg: v.coverBg,
-  spineBg: v.spineBg,
-  stageBg: v.stageBg,
-  stageAccent: v.stageAccent,
-  count: countByVolume[v.id] || 0,
-}));
+const volumePayloads = VOLUMES.map((v) => {
+  const st = statsByVolume[v.id];
+  return {
+    id: v.id,
+    number: v.number,
+    title: v.title,
+    subtitle: v.subtitle,
+    coverBg: v.coverBg,
+    spineBg: v.spineBg,
+    stageBg: v.stageBg,
+    stageAccent: v.stageAccent,
+    count: st?.count || 0,
+    depthRatio: st?.depthRatio ?? MIN_DEPTH_RATIO,
+  };
+});
 ---
 
 <BaseLayout
@@ -37,15 +39,16 @@ const volumePayloads = VOLUMES.map((v) => ({
     class="relative w-full min-h-[calc(100vh-50px)] flex flex-col justify-between overflow-hidden transition-colors duration-500"
     style={`background-color: ${initialVol.stageBg}; color: ${initialVol.stageAccent};`}
   >
-    <!-- Subtle Matte Gallery Ambient Light -->
+    <!-- Cursor-Reactive Matte Gallery Overhead Spotlight -->
     <div
+      id="gallery-spotlight"
       class="pointer-events-none absolute inset-0"
-      style="background: radial-gradient(ellipse 64% 52% at 34% 18%, rgba(255, 250, 236, 0.055) 0%, transparent 66%), linear-gradient(180deg, transparent 0%, transparent 72%, rgba(0, 0, 0, 0.24) 100%);"
+      style="--spot-x: 36%; --spot-y: 22%; background: radial-gradient(ellipse 62% 52% at var(--spot-x) var(--spot-y), rgba(255, 250, 236, 0.085) 0%, rgba(255, 250, 236, 0.025) 38%, transparent 68%), linear-gradient(180deg, transparent 0%, transparent 72%, rgba(0, 0, 0, 0.26) 100%);"
       aria-hidden="true"
     ></div>
 
     <!-- Top Subheader & Horizontal Editorial Title Strip -->
-    <div class="relative z-20 w-full max-w-[1440px] mx-auto px-5 sm:px-8 pt-4">
+    <div class="shelf-chrome-top relative z-20 w-full max-w-[1440px] mx-auto px-5 sm:px-8 pt-4">
       <div class="flex items-center justify-between text-[11px] font-mono-meta tracking-[0.16em] uppercase opacity-75">
         <span>[ FULL CATALOGUE ]</span>
         <div class="flex items-center gap-3">
@@ -72,7 +75,7 @@ const volumePayloads = VOLUMES.map((v) => ({
       </div>
 
       <!-- Stripe Press Horizontal Serif Title Strip -->
-      <div class="mt-2.5 sm:mt-3 flex items-baseline justify-center gap-6 sm:gap-9 lg:gap-10 overflow-x-auto no-scrollbar py-1">
+      <div class="mt-2.5 sm:mt-3 flex items-baseline justify-center gap-5 sm:gap-7 lg:gap-8 overflow-x-auto no-scrollbar py-1">
         {VOLUMES.map((vol, idx) => (
           <button
             type="button"
@@ -80,8 +83,8 @@ const volumePayloads = VOLUMES.map((v) => ({
             class:list={[
               'title-strip-btn font-editorial whitespace-nowrap transition-opacity duration-300 cursor-pointer tracking-[-0.01em]',
               idx === 0
-                ? 'text-[2.1rem] sm:text-[2.85rem] opacity-100 font-semibold leading-none'
-                : 'text-2xl sm:text-[2.15rem] opacity-35 hover:opacity-70 italic leading-none',
+                ? 'text-[1.85rem] sm:text-[2.45rem] opacity-100 font-semibold leading-none'
+                : 'text-xl sm:text-[1.8rem] opacity-35 hover:opacity-70 italic leading-none',
             ]}
           >
             {vol.title}
@@ -103,7 +106,7 @@ const volumePayloads = VOLUMES.map((v) => ({
           style="z-index: 2;"
         ></canvas>
 
-        <!-- GPU-Positioned Native HTML 3D Books -->
+        <!-- GPU-Positioned Native HTML 3D Books (Dynamic Content-Driven Spine Thickness) -->
         {VOLUMES.map((vol, idx) => (
           <div
             class="gpu-book-carrier"
@@ -111,7 +114,12 @@ const volumePayloads = VOLUMES.map((v) => ({
             data-index={idx}
             style={`z-index: ${idx === 0 ? 20 : 10};`}
           >
-            <Book3D volume={vol} size="hero" idPrefix="shelf-book" />
+            <Book3D
+              volume={vol}
+              size="hero"
+              idPrefix="shelf-book"
+              depthRatio={volumePayloads[idx].depthRatio}
+            />
           </div>
         ))}
 
@@ -133,7 +141,7 @@ const volumePayloads = VOLUMES.map((v) => ({
 
     <!-- Razor-Clean Stripe Press Bottom Action Strip -->
     <div
-      class="relative z-20 w-full border-t transition-colors duration-500"
+      class="shelf-chrome-bottom relative z-20 w-full border-t transition-colors duration-500"
       style="border-top-color: color-mix(in srgb, currentColor 18%, transparent);"
     >
       <div class="max-w-[1440px] mx-auto px-5 sm:px-8 h-12 flex items-center justify-between gap-4 font-mono-meta text-[11px] tracking-[0.14em] uppercase">
@@ -181,7 +189,7 @@ const volumePayloads = VOLUMES.map((v) => ({
 
         <div class="md:col-span-7 space-y-6 text-[15px] leading-[1.9] text-[#353941]">
           <p class="max-w-xl">
-            拾石集是一座面向技术面试与深度思考的私人知识书架，收录 MySQL、RAG、Redis、AI Agent、JUC、JVM 与博弈论等专题的核心原理与分析框架。按册归档，静心翻阅。
+            拾石集是一座面向技术面试与深度思考的私人知识书架，收录 MySQL、RAG、Redis、AI Agent、JUC、Elasticsearch、JVM 与博弈论等专题的核心原理与分析框架。按册归档，静心翻阅。
           </p>
 
           <div class="pt-6 border-t border-[#cdcfc8] grid grid-cols-3 gap-6 font-mono-meta text-xs max-w-xl">
@@ -208,450 +216,900 @@ const volumePayloads = VOLUMES.map((v) => ({
       </div>
     </div>
   </section>
+  <script type="application/json" id="pebble-volumes-data" set:html={JSON.stringify(volumePayloads)}></script>
 </BaseLayout>
 
-<script define:vars={{ volumePayloads }}>
-  const section = document.getElementById('volumes');
-  const header = document.getElementById('site-header');
-  const track = document.getElementById('gpu-shelf-track');
-  const shadowCanvas = document.getElementById('floor-shadow-canvas');
-  const shadowCtx = shadowCanvas?.getContext('2d', { alpha: true });
+<script>
+  import { navigate } from 'astro:transitions/client';
 
-  const carriers = Array.from(document.querySelectorAll('[data-book-carrier]'));
-  const hitboxes = Array.from(document.querySelectorAll('[data-book-hitbox]'));
-  const titleBtns = Array.from(document.querySelectorAll('[data-title-index]'));
-  const bookEls = carriers.map((c) => c.querySelector('[data-book3d]'));
-  const glareEls = carriers.map((c) => c.querySelector('[data-glare]'));
-  const count = carriers.length;
-
-  function createSoftShadowSprite(blurPx, topAlpha, midAlpha) {
-    const c = document.createElement('canvas');
-    c.width = 160;
-    c.height = 160;
-    const ctx = c.getContext('2d');
-    if (!ctx) return c;
-    ctx.filter = `blur(${blurPx}px)`;
-    const grad = ctx.createLinearGradient(0, 14, 0, 146);
-    grad.addColorStop(0, `rgba(0, 0, 0, ${topAlpha})`);
-    grad.addColorStop(0.58, `rgba(0, 0, 0, ${midAlpha})`);
-    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(24, 14, 112, 126);
-    return c;
+  interface VolumePayload {
+    id: string;
+    number: string;
+    title: string;
+    subtitle: string;
+    coverBg: string;
+    spineBg: string;
+    stageBg: string;
+    stageAccent: string;
+    count: number;
+    depthRatio: number;
   }
 
-  function createContactSprite() {
-    const c = document.createElement('canvas');
-    c.width = 140;
-    c.height = 36;
-    const ctx = c.getContext('2d');
-    if (!ctx) return c;
-    ctx.filter = 'blur(4px)';
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.78)';
-    ctx.fillRect(14, 10, 112, 12);
-    return c;
+  let shelfAc: AbortController | null = null;
+  let activeRafId: number | null = null;
+
+  function clamp(val: number, min: number, max: number): number {
+    return val < min ? min : val > max ? max : val;
   }
 
-  const castSprite = createSoftShadowSprite(11, 0.72, 0.42);
-  const contactSprite = createContactSprite();
+  // Strictly monotonic gallery cubic-bezier (0% overshoot, stately velvet deceleration)
+  function makeCubicBezier(x1: number, y1: number, x2: number, y2: number) {
+    const cx = 3 * x1;
+    const bx = 3 * (x2 - x1) - cx;
+    const ax = 1 - cx - bx;
+    const cy = 3 * y1;
+    const by = 3 * (y2 - y1) - cy;
+    const ay = 1 - cy - by;
+    const sampleX = (u: number) => ((ax * u + bx) * u + cx) * u;
+    const sampleY = (u: number) => ((ay * u + by) * u + cy) * u;
+    const sampleDX = (u: number) => (3 * ax * u + 2 * bx) * u + cx;
+    return (t: number): number => {
+      if (t <= 0) return 0;
+      if (t >= 1) return 1;
+      let u = t;
+      for (let i = 0; i < 6; i++) {
+        const err = sampleX(u) - t;
+        const dx = sampleDX(u);
+        if (Math.abs(err) < 1e-5 || Math.abs(dx) < 1e-6) break;
+        u -= err / dx;
+      }
+      u = clamp(u, 0, 1);
+      return sampleY(u);
+    };
+  }
 
-  let trackW = 1400;
-  let trackH = 560;
-  let bookW = 366;
-  let bookH = 540;
-  let bookD = 71;
-  const SHADOW_CANVAS_H = 210;
+  // Gentle S-curve gallery ease (calm unhurried start, silky long settle, 0% overshoot)
+  const easeGallery = makeCubicBezier(0.42, 0.0, 0.22, 1.0);
+  const SWITCH_DURATION_MS = 860;
+  const FLIP_DURATION_MS = 820;
+  const ENTER_DURATION_MS = 500;
+  const RETURN_DURATION_MS = 800;
 
-  let activeIdx = 0;
-  let flippedBack = false;
-  let isDragging = false;
-  let dragStartX = 0;
-  let dragStartY = 0;
-  let dragStartRotY = 0;
-  let dragStartRotX = 0;
-  let rafId = null;
+  function cleanupShelf() {
+    shelfAc?.abort();
+    shelfAc = null;
+    if (activeRafId !== null) {
+      cancelAnimationFrame(activeRafId);
+      activeRafId = null;
+    }
+  }
 
-  let lightX = -0.32;
-  let lightY = 0.12;
-  let targetLightX = -0.32;
-  let targetLightY = 0.12;
+  function initShelf() {
+    cleanupShelf();
 
-  // Keep active resting angle clean and low-perspective-distortion so HTML text renders razor-sharp!
-  const REST_ACTIVE_RY = -10;
-  const REST_ACTIVE_RX = 1.5;
+    const section = document.getElementById('volumes');
+    const dataEl = document.getElementById('pebble-volumes-data');
+    if (!section || !dataEl) return;
 
-  const states = carriers.map((_, idx) => ({
-    x: 0,
-    targetX: 0,
-    hoverY: 0,
-    targetHoverY: 0,
-    ry: idx === 0 ? REST_ACTIVE_RY : 90,
-    targetRy: idx === 0 ? REST_ACTIVE_RY : 90,
-    rx: idx === 0 ? REST_ACTIVE_RX : 0,
-    targetRx: idx === 0 ? REST_ACTIVE_RX : 0,
-    tz: idx === 0 ? 24 : 0,
-    targetTz: idx === 0 ? 24 : 0,
-    hoverRy: 0,
-    hoverRx: 0,
-  }));
+    let volumePayloads: VolumePayload[] = [];
+    try {
+      volumePayloads = JSON.parse(dataEl.textContent || '[]');
+    } catch {
+      return;
+    }
+    if (volumePayloads.length === 0) return;
 
-  function computeLayoutTargets(snapImmediately = false) {
-    const spineGap = 16;
-    const activeFlankGap = 32;
-    const widths = states.map((_, i) => (i === activeIdx ? bookW : bookD));
+    shelfAc = new AbortController();
+    const { signal } = shelfAc;
 
-    let totalW = 0;
-    for (let i = 0; i < count; i++) {
-      totalW += widths[i];
-      if (i < count - 1) {
-        totalW += i === activeIdx || i + 1 === activeIdx ? activeFlankGap : spineGap;
+    const header = document.getElementById('site-header');
+    const spotlight = document.getElementById('gallery-spotlight');
+    const track = document.getElementById('gpu-shelf-track');
+    const shadowCanvas = document.getElementById('floor-shadow-canvas') as HTMLCanvasElement | null;
+    const shadowCtx = shadowCanvas?.getContext('2d', { alpha: true });
+
+    const carriers = Array.from(document.querySelectorAll<HTMLElement>('[data-book-carrier]'));
+    const hitboxes = Array.from(document.querySelectorAll<HTMLElement>('[data-book-hitbox]'));
+    const titleBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-title-index]'));
+    const bookEls = carriers.map((c) => c.querySelector<HTMLElement>('[data-book3d]'));
+    const count = carriers.length;
+
+    function createSoftShadowSprite(blurPx: number, topAlpha: number, midAlpha: number) {
+      const c = document.createElement('canvas');
+      c.width = 160;
+      c.height = 160;
+      const ctx = c.getContext('2d');
+      if (!ctx) return c;
+      ctx.filter = `blur(${blurPx}px)`;
+      const grad = ctx.createLinearGradient(0, 14, 0, 146);
+      grad.addColorStop(0, `rgba(0, 0, 0, ${topAlpha})`);
+      grad.addColorStop(0.58, `rgba(0, 0, 0, ${midAlpha})`);
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(24, 14, 112, 126);
+      return c;
+    }
+
+    function createContactSprite() {
+      const c = document.createElement('canvas');
+      c.width = 140;
+      c.height = 36;
+      const ctx = c.getContext('2d');
+      if (!ctx) return c;
+      ctx.filter = 'blur(4px)';
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.78)';
+      ctx.fillRect(14, 10, 112, 12);
+      return c;
+    }
+
+    const castSprite = createSoftShadowSprite(11, 0.72, 0.42);
+    const contactSprite = createContactSprite();
+
+    let trackW = 1400;
+    let trackH = 560;
+    let bookW = 366;
+    let bookH = 540;
+    let bookDepths = volumePayloads.map((v) => bookH * (v.depthRatio || 0.132));
+    const SHADOW_CANVAS_H = 210;
+
+    // Determine initial volume (restore seamlessly when returning from /volumes/<id>)
+    const restoreVol =
+      section.getAttribute('data-restore-volume') || sessionStorage.getItem('pebble:last-volume');
+    const transitionDir = sessionStorage.getItem('pebble:transition-dir');
+    const isReturningFromBook = transitionDir === 'exit' && Boolean(restoreVol);
+    if (transitionDir) {
+      sessionStorage.removeItem('pebble:transition-dir');
+    }
+    section.removeAttribute('data-restore-volume');
+
+    let activeIdx = 0;
+    if (restoreVol) {
+      const found = volumePayloads.findIndex((v) => v.id === restoreVol);
+      if (found >= 0) activeIdx = found;
+    }
+
+    let flippedBack = false;
+    let isDragging = false;
+    let dragMoved = false;
+    let isHoveringActive = false;
+    let hoveredSpineIdx = -1;
+    let isTransitioning = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragStartRotY = 0;
+    let dragStartRotX = 0;
+    let lastFrameTs = 0;
+
+    let lightX = -0.3;
+    let lightY = -0.18;
+    let targetLightX = -0.3;
+    let targetLightY = -0.18;
+
+    const REST_ACTIVE_RY = -12;
+    const REST_ACTIVE_RX = 1.5;
+
+    function restingSpineTz(i: number, act: number): number {
+      const dist = Math.abs(i - act);
+      return -Math.min(18, 4 + dist * 3);
+    }
+
+    const states = carriers.map((_, idx) => {
+      const initRy = idx === activeIdx ? REST_ACTIVE_RY : 90;
+      const initRx = idx === activeIdx ? REST_ACTIVE_RX : 0;
+      const initTz = idx === activeIdx ? 34 : restingSpineTz(idx, activeIdx);
+      return {
+        // Primary pose driven by smooth zero-overshoot timed cubic-bezier tween
+        x: 0,
+        fromX: 0,
+        targetX: 0,
+        ry: initRy,
+        fromRy: initRy,
+        targetRy: initRy,
+        rx: initRx,
+        fromRx: initRx,
+        targetRx: initRx,
+        tz: initTz,
+        fromTz: initTz,
+        targetTz: initTz,
+        tweenStart: 0,
+        tweenDur: 0,
+
+        // Secondary viscous hover offsets (strictly exponential, zero bounce)
+        hoverY: 0,
+        targetHoverY: 0,
+        hoverRy: 0,
+        targetHoverRy: 0,
+        hoverRx: 0,
+        targetHoverRx: 0,
+        hoverTz: 0,
+        targetHoverTz: 0,
+        sheenWave: idx === activeIdx && isReturningFromBook ? -24 : 0,
+      };
+    });
+
+    function beginTweenForAll(durationMs: number) {
+      const now = performance.now();
+      for (let i = 0; i < count; i++) {
+        const s = states[i];
+        s.fromX = s.x;
+        s.fromRy = s.ry;
+        s.fromRx = s.rx;
+        s.fromTz = s.tz;
+        s.tweenStart = now;
+        s.tweenDur = durationMs;
       }
     }
 
-    let cursor = -totalW / 2;
-    for (let i = 0; i < count; i++) {
-      const center = cursor + widths[i] / 2;
-      states[i].targetX = center;
-      if (snapImmediately) states[i].x = center;
+    function computeLayoutTargets(snapImmediately = false, partOutwardForReturn = false) {
+      const spineGap = 14;
+      const activeFlankGap = 28;
+      const widths = states.map((_, i) => (i === activeIdx ? bookW : bookDepths[i]));
 
-      const hb = hitboxes[i];
-      if (hb) {
-        const hitW = i === activeIdx ? bookW + 12 : bookD + 4;
-        hb.style.width = `${Math.round(hitW)}px`;
-        hb.dataset.hitW = String(Math.round(hitW));
-        hb.setAttribute('data-active', i === activeIdx ? 'true' : 'false');
-        if (snapImmediately) {
-          hb.style.transform = `translate3d(${Math.round(center - hitW / 2)}px, -50%, 0)`;
+      let totalW = 0;
+      for (let i = 0; i < count; i++) {
+        totalW += widths[i];
+        if (i < count - 1) {
+          totalW += i === activeIdx || i + 1 === activeIdx ? activeFlankGap : spineGap;
         }
       }
 
-      cursor += widths[i] + (i === activeIdx || i + 1 === activeIdx ? activeFlankGap : spineGap);
+      let cursor = -totalW / 2;
+      for (let i = 0; i < count; i++) {
+        const center = cursor + widths[i] / 2;
+        states[i].targetX = center;
+        if (snapImmediately) {
+          if (partOutwardForReturn && i !== activeIdx) {
+            const startX = center + (i < activeIdx ? -56 : 56);
+            states[i].x = startX;
+            states[i].fromX = startX;
+            states[i].tz = -36;
+            states[i].fromTz = -36;
+          } else {
+            states[i].x = center;
+            states[i].fromX = center;
+            states[i].tweenDur = 0;
+          }
+        }
+
+        const hb = hitboxes[i];
+        if (hb) {
+          const hitW = i === activeIdx ? bookW + 14 : bookDepths[i] + 4;
+          hb.style.width = `${Math.round(hitW)}px`;
+          hb.dataset.hitW = String(Math.round(hitW));
+          hb.setAttribute('data-active', i === activeIdx ? 'true' : 'false');
+          if (snapImmediately) {
+            hb.style.transform = `translate3d(${Math.round(center - hitW / 2)}px, -50%, 0)`;
+          }
+        }
+
+        cursor += widths[i] + (i === activeIdx || i + 1 === activeIdx ? activeFlankGap : spineGap);
+      }
     }
-  }
 
-  function measureMetrics(snap = false) {
-    if (!track || !bookEls[0]) return;
-    const tRect = track.getBoundingClientRect();
-    trackW = Math.max(320, Math.round(tRect.width));
-    trackH = Math.max(360, Math.round(tRect.height));
+    function measureMetrics(snap = false, partOutwardForReturn = false) {
+      if (!track || !bookEls[0]) return;
+      const tRect = track.getBoundingClientRect();
+      trackW = Math.max(320, Math.round(tRect.width));
+      trackH = Math.max(360, Math.round(tRect.height));
 
-    const bStyle = getComputedStyle(bookEls[0]);
-    bookH = parseFloat(bStyle.height) || 520;
-    bookW = parseFloat(bStyle.width) || bookH * 0.678;
-    bookD = bookH * 0.132;
+      const bStyle = getComputedStyle(bookEls[0]);
+      bookH = parseFloat(bStyle.height) || 520;
+      bookW = parseFloat(bStyle.width) || bookH * 0.678;
+      bookDepths = volumePayloads.map((v) => bookH * (v.depthRatio || 0.132));
 
-    if (shadowCanvas) {
-      shadowCanvas.width = trackW;
-      shadowCanvas.height = SHADOW_CANVAS_H;
-      const baselineTop = Math.round((trackH + bookH) / 2) - 8;
-      shadowCanvas.style.top = `${baselineTop}px`;
-      shadowCanvas.style.height = `${SHADOW_CANVAS_H}px`;
+      if (shadowCanvas) {
+        shadowCanvas.width = trackW;
+        shadowCanvas.height = SHADOW_CANVAS_H;
+        const baselineTop = Math.round((trackH + bookH) / 2) - 8;
+        shadowCanvas.style.top = `${baselineTop}px`;
+        shadowCanvas.style.height = `${SHADOW_CANVAS_H}px`;
+      }
+
+      computeLayoutTargets(snap, partOutwardForReturn);
+      wake();
     }
 
-    computeLayoutTargets(snap);
-    wake();
-  }
+    function syncChrome() {
+      const vol = volumePayloads[activeIdx];
+      if (!vol) return;
 
-  function syncChrome() {
-    const vol = volumePayloads[activeIdx];
-    if (!vol) return;
-
-    if (section) {
       section.style.backgroundColor = vol.stageBg;
       section.style.color = vol.stageAccent;
-    }
-    if (header && header.getAttribute('data-header-theme') === 'gallery') {
-      header.style.backgroundColor = vol.stageBg;
-      header.style.borderBottomColor = `color-mix(in srgb, ${vol.stageAccent} 22%, transparent)`;
-      header.style.color = vol.stageAccent;
-    }
-
-    const counterEl = document.getElementById('shelf-counter');
-    const bottomLabel = document.getElementById('bottom-active-label');
-    const openLink = document.getElementById('open-active-book');
-    const flipBtn = document.getElementById('flip-active-book');
-
-    if (counterEl) counterEl.textContent = `${String(activeIdx + 1).padStart(2, '0')} / ${String(count).padStart(2, '0')}`;
-    if (bottomLabel) bottomLabel.textContent = `${vol.title} — ${vol.subtitle}`;
-    if (openLink) openLink.setAttribute('href', `/volumes/${vol.id}`);
-    if (flipBtn) flipBtn.textContent = flippedBack ? 'FRONT [↺]' : 'FLIP [↻]';
-
-    titleBtns.forEach((btn, i) => {
-      const isAct = i === activeIdx;
-      btn.className = isAct
-        ? 'title-strip-btn font-editorial whitespace-nowrap transition-opacity duration-300 cursor-pointer tracking-[-0.01em] text-[2.1rem] sm:text-[2.85rem] opacity-100 font-semibold leading-none'
-        : 'title-strip-btn font-editorial whitespace-nowrap transition-opacity duration-300 cursor-pointer tracking-[-0.01em] text-2xl sm:text-[2.15rem] opacity-35 hover:opacity-70 italic leading-none';
-    });
-  }
-
-  function selectBook(nextIdx) {
-    activeIdx = ((nextIdx % count) + count) % count;
-    flippedBack = false;
-
-    carriers.forEach((carrier, i) => {
-      const isAct = i === activeIdx;
-      carrier.style.zIndex = isAct ? '20' : '10';
-      states[i].targetHoverY = 0;
-      states[i].hoverRy = 0;
-      states[i].hoverRx = 0;
-      if (isAct) {
-        states[i].targetRy = REST_ACTIVE_RY;
-        states[i].targetRx = REST_ACTIVE_RX;
-        states[i].targetTz = 24;
-      } else {
-        states[i].targetRy = 90;
-        states[i].targetRx = 0;
-        states[i].targetTz = 0;
+      if (header && header.getAttribute('data-header-theme') === 'gallery') {
+        header.style.backgroundColor = vol.stageBg;
+        header.style.borderBottomColor = `color-mix(in srgb, ${vol.stageAccent} 22%, transparent)`;
+        header.style.color = vol.stageAccent;
       }
-      if (glareEls[i] && !isAct) glareEls[i].style.opacity = '0';
-    });
 
-    computeLayoutTargets(false);
-    syncChrome();
-    wake();
-  }
+      const counterEl = document.getElementById('shelf-counter');
+      const bottomLabel = document.getElementById('bottom-active-label');
+      const openLink = document.getElementById('open-active-book');
+      const flipBtn = document.getElementById('flip-active-book');
 
-  function renderFloorShadows() {
-    if (!shadowCtx || !shadowCanvas) return;
-    shadowCtx.clearRect(0, 0, trackW, SHADOW_CANVAS_H);
+      if (counterEl) {
+        counterEl.textContent = `${String(activeIdx + 1).padStart(2, '0')} / ${String(count).padStart(2, '0')}`;
+      }
+      if (bottomLabel) bottomLabel.textContent = `${vol.title} — ${vol.subtitle}`;
+      if (openLink) openLink.setAttribute('href', `/volumes/${vol.id}`);
+      if (flipBtn) flipBtn.textContent = flippedBack ? 'FRONT [↺]' : 'FLIP [↻]';
 
-    const centerX = trackW / 2;
-    const lampX = centerX + lightX * Math.min(trackW * 0.56, 760);
-    const shadowLen = Math.max(96, Math.min(198, 142 + lightY * 48));
-
-    for (let i = 0; i < count; i++) {
-      const s = states[i];
-      const isAct = i === activeIdx;
-      const rad = (s.ry * Math.PI) / 180;
-      const projW = Math.abs(Math.cos(rad)) * bookW + Math.abs(Math.sin(rad)) * bookD;
-      const screenX = centerX + s.x;
-
-      const dx = screenX - lampX;
-      const skew = Math.max(-1.05, Math.min(1.05, dx / 440));
-      const liftFade = Math.max(0.6, 1 + s.hoverY / 40);
-
-      shadowCtx.save();
-      shadowCtx.setTransform(1, 0, skew, 1, screenX, 4);
-      shadowCtx.globalAlpha = (isAct ? 0.68 : 0.54) * liftFade;
-      shadowCtx.drawImage(
-        castSprite,
-        -projW * 0.62,
-        -12,
-        projW * 1.24,
-        shadowLen * (isAct ? 1.06 : 0.94)
-      );
-      shadowCtx.restore();
-
-      const vol = volumePayloads[i];
-      shadowCtx.save();
-      const reflGrad = shadowCtx.createLinearGradient(0, 4, 0, 56);
-      reflGrad.addColorStop(0, vol.coverBg);
-      reflGrad.addColorStop(1, 'rgba(0,0,0,0)');
-      shadowCtx.globalAlpha = (isAct ? 0.13 : 0.08) * liftFade;
-      shadowCtx.fillStyle = reflGrad;
-      shadowCtx.fillRect(screenX - projW * 0.48, 4, projW * 0.96, 52);
-      shadowCtx.restore();
-
-      shadowCtx.save();
-      shadowCtx.globalAlpha = (isAct ? 0.72 : 0.6) * liftFade;
-      shadowCtx.drawImage(contactSprite, screenX - projW * 0.56, -4, projW * 1.12, 18);
-      shadowCtx.restore();
-    }
-  }
-
-  function tick() {
-    let moving = false;
-
-    const dlx = targetLightX - lightX;
-    const dly = targetLightY - lightY;
-    if (Math.abs(dlx) > 0.0015 || Math.abs(dly) > 0.0015) {
-      lightX += dlx * 0.14;
-      lightY += dly * 0.14;
-      moving = true;
-    } else {
-      lightX = targetLightX;
-      lightY = targetLightY;
+      titleBtns.forEach((btn, i) => {
+        const isAct = i === activeIdx;
+        btn.className = isAct
+          ? 'title-strip-btn font-editorial whitespace-nowrap transition-all duration-500 cursor-pointer tracking-[-0.01em] text-[1.85rem] sm:text-[2.45rem] opacity-100 font-semibold leading-none'
+          : 'title-strip-btn font-editorial whitespace-nowrap transition-all duration-500 cursor-pointer tracking-[-0.01em] text-xl sm:text-[1.8rem] opacity-35 hover:opacity-70 italic leading-none';
+      });
     }
 
-    for (let i = 0; i < count; i++) {
-      const s = states[i];
-      const isAct = i === activeIdx;
-      const goalRy = s.targetRy + (isAct && !isDragging ? s.hoverRy : 0);
-      const goalRx = s.targetRx + (isAct && !isDragging ? s.hoverRx : 0);
-      const ease = isDragging && isAct ? 0.28 : 0.13;
+    function selectBook(nextIdx: number) {
+      if (isTransitioning) return;
+      const resolved = ((nextIdx % count) + count) % count;
+      if (resolved === activeIdx) return;
 
-      const dx = s.targetX - s.x;
-      const dhy = s.targetHoverY - s.hoverY;
-      const dry = goalRy - s.ry;
-      const drx = goalRx - s.rx;
-      const dtz = s.targetTz - s.tz;
+      activeIdx = resolved;
+      flippedBack = false;
+      hoveredSpineIdx = -1;
 
-      if (
-        Math.abs(dx) > 0.08 ||
-        Math.abs(dhy) > 0.06 ||
-        Math.abs(dry) > 0.04 ||
-        Math.abs(drx) > 0.04 ||
-        Math.abs(dtz) > 0.08
-      ) {
-        s.x += dx * 0.14;
-        s.hoverY += dhy * 0.18;
-        s.ry += dry * ease;
-        s.rx += drx * ease;
-        s.tz += dtz * 0.14;
-        moving = true;
-      } else {
-        s.x = s.targetX;
-        s.hoverY = s.targetHoverY;
-        s.ry = goalRy;
-        s.rx = goalRx;
-        s.tz = s.targetTz;
-      }
+      // Bake any active hover offsets smoothly into base pose before starting the 780ms zero-bounce glide
+      carriers.forEach((carrier, i) => {
+        const s = states[i];
+        const isAct = i === activeIdx;
+        s.ry += s.hoverRy;
+        s.rx += s.hoverRx;
+        s.tz += s.hoverTz;
+        s.hoverRy = 0;
+        s.targetHoverRy = 0;
+        s.hoverRx = 0;
+        s.targetHoverRx = 0;
+        s.hoverTz = 0;
+        s.targetHoverTz = 0;
+        s.targetHoverY = 0;
 
-      const carrier = carriers[i];
-      if (carrier) {
-        const px = moving ? (s.x - bookW / 2).toFixed(2) : Math.round(s.x - bookW / 2);
-        const py = moving ? s.hoverY.toFixed(2) : Math.round(s.hoverY);
-        carrier.style.transform = `translate3d(${px}px, calc(-50% + ${py}px), 0)`;
-      }
+        carrier.style.zIndex = isAct ? '20' : '10';
+        carrier.style.opacity = '1';
 
-      const hb = hitboxes[i];
-      if (hb) {
-        const hitW = Number(hb.dataset.hitW || bookD);
-        hb.style.transform = `translate3d(${(s.x - hitW / 2).toFixed(1)}px, -50%, 0)`;
-      }
+        if (isAct) {
+          s.targetRy = REST_ACTIVE_RY;
+          s.targetRx = REST_ACTIVE_RX;
+          s.targetTz = 34;
+          s.sheenWave = -44;
+        } else {
+          s.targetRy = 90;
+          s.targetRx = 0;
+          s.targetTz = restingSpineTz(i, activeIdx);
+          s.sheenWave = 0;
+        }
+      });
 
-      const el = bookEls[i];
-      if (el) {
-        el.style.transform = `translate3d(0, 0, ${s.tz.toFixed(1)}px) rotateX(${s.rx.toFixed(2)}deg) rotateY(${s.ry.toFixed(2)}deg)`;
-      }
-    }
-
-    renderFloorShadows();
-
-    if (moving || isDragging) {
-      rafId = requestAnimationFrame(tick);
-    } else {
-      rafId = null;
-    }
-  }
-
-  function wake() {
-    if (rafId === null) {
-      rafId = requestAnimationFrame(tick);
-    }
-  }
-
-  section?.addEventListener('pointermove', (e) => {
-    const rect = section.getBoundingClientRect();
-    targetLightX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    targetLightY = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-
-    if (!isDragging) {
-      const glare = glareEls[activeIdx];
-      if (glare) {
-        glare.style.setProperty('--glare-x', `${Math.round(((targetLightX + 1) / 2) * 100)}%`);
-        glare.style.setProperty('--glare-y', `${Math.round(((targetLightY + 1) / 2) * 100)}%`);
-        glare.style.opacity = '1';
-      }
-    }
-    wake();
-  });
-
-  section?.addEventListener('pointerleave', () => {
-    targetLightX = -0.32;
-    targetLightY = 0.12;
-    if (glareEls[activeIdx]) glareEls[activeIdx].style.opacity = '0';
-    wake();
-  });
-
-  hitboxes.forEach((hb, idx) => {
-    hb.addEventListener('pointerenter', () => {
-      if (idx !== activeIdx) {
-        states[idx].targetHoverY = -12;
-        wake();
-      }
-    });
-
-    hb.addEventListener('pointerleave', () => {
-      states[idx].targetHoverY = 0;
-      if (idx === activeIdx && !isDragging) {
-        states[idx].hoverRy = 0;
-        states[idx].hoverRx = 0;
-      }
-      wake();
-    });
-
-    hb.addEventListener('pointerdown', (e) => {
-      if (idx !== activeIdx) {
-        selectBook(idx);
-        return;
-      }
-      isDragging = true;
-      dragStartX = e.clientX;
-      dragStartY = e.clientY;
-      dragStartRotY = states[idx].targetRy;
-      dragStartRotX = states[idx].targetRx;
-      hb.setPointerCapture?.(e.pointerId);
-      wake();
-    });
-
-    hb.addEventListener('pointermove', (e) => {
-      if (idx !== activeIdx) return;
-
-      if (isDragging) {
-        const dx = e.clientX - dragStartX;
-        const dy = e.clientY - dragStartY;
-        states[idx].targetRy = dragStartRotY + dx * 0.6;
-        states[idx].targetRx = Math.max(-24, Math.min(24, dragStartRotX - dy * 0.3));
-        wake();
-        return;
-      }
-
-      const rect = hb.getBoundingClientRect();
-      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-      states[idx].hoverRy = nx * 9;
-      states[idx].hoverRx = -ny * 6;
-      wake();
-    });
-
-    hb.addEventListener('pointerup', (e) => {
-      if (idx !== activeIdx || !isDragging) return;
-      isDragging = false;
-      hb.releasePointerCapture?.(e.pointerId);
-      const norm = (((states[idx].targetRy % 360) + 360) % 360);
-      flippedBack = norm > 95 && norm < 265;
+      computeLayoutTargets(false);
+      beginTweenForAll(SWITCH_DURATION_MS);
       syncChrome();
       wake();
+    }
+
+    // Stripe Press–inspired Theatrical Enter-Book Choreography + View Transition Morph
+    function enterActiveBook() {
+      if (isTransitioning) return;
+      const vol = volumePayloads[activeIdx];
+      if (!vol) return;
+
+      isTransitioning = true;
+      isDragging = false;
+      sessionStorage.setItem('pebble:last-volume', vol.id);
+      sessionStorage.setItem('pebble:transition-dir', 'enter');
+
+      // Assign shared View Transition identity to the outer 2D perspective carrier (preserves true 3D book faces!)
+      carriers.forEach((carrier, i) => {
+        carrier.style.viewTransitionName = i === activeIdx ? 'pebble-active-book' : '';
+      });
+
+      section.classList.add('shelf-entering-book');
+
+      carriers.forEach((carrier, i) => {
+        const s = states[i];
+        s.ry += s.hoverRy;
+        s.rx += s.hoverRx;
+        s.tz += s.hoverTz;
+        s.hoverRy = 0;
+        s.targetHoverRy = 0;
+        s.hoverRx = 0;
+        s.targetHoverRx = 0;
+        s.hoverTz = 0;
+        s.targetHoverTz = 0;
+        s.targetHoverY = 0;
+
+        if (i === activeIdx) {
+          carrier.style.zIndex = '40';
+          s.targetRy = -16;
+          s.targetRx = 3;
+          s.targetTz = 66;
+          s.sheenWave = 40;
+        } else {
+          const dir = i < activeIdx ? -1 : 1;
+          const dist = Math.abs(i - activeIdx);
+          s.targetX += dir * (68 + dist * 10);
+          s.targetTz = -52;
+          s.targetRy = 90;
+          carrier.style.transitionDelay = `${Math.min(120, (dist - 1) * 28)}ms`;
+          carrier.style.opacity = '0';
+        }
+      });
+
+      beginTweenForAll(ENTER_DURATION_MS);
+      wake();
+
+      window.setTimeout(() => {
+        if (!signal.aborted) {
+          navigate(`/volumes/${vol.id}`);
+        }
+      }, 280);
+    }
+
+    function updateBookLighting(i: number, el: HTMLElement, dispRy: number, dispRx: number) {
+      const s = states[i];
+      const isAct = i === activeIdx;
+
+      if (isAct) {
+        const deltaRy = dispRy - REST_ACTIVE_RY;
+        const sheenPos = clamp(50 + lightX * 36 + deltaRy * 1.45 + s.sheenWave, 2, 98);
+        const sheenAngle = clamp(118 - dispRx * 0.9 + lightY * 11, 102, 136);
+        const glareX = clamp(50 + lightX * 36 + deltaRy * 0.9, 6, 94);
+        const glareY = clamp(40 + lightY * 34 + dispRx * 1.3, 6, 94);
+        const hingeGlint = clamp(
+          0.44 + (1 - (lightX + 1) * 0.5) * 0.44 + Math.min(0.28, Math.abs(deltaRy) * 0.015),
+          0.26,
+          1
+        );
+        const sheenOpacity =
+          isHoveringActive || isDragging || isTransitioning || Math.abs(s.sheenWave) > 1.5
+            ? 1
+            : 0.78;
+
+        el.style.setProperty('--sheen-pos', `${sheenPos.toFixed(1)}%`);
+        el.style.setProperty('--sheen-angle', `${sheenAngle.toFixed(1)}deg`);
+        el.style.setProperty('--glare-x', `${glareX.toFixed(1)}%`);
+        el.style.setProperty('--glare-y', `${glareY.toFixed(1)}%`);
+        el.style.setProperty('--hinge-glint', hingeGlint.toFixed(2));
+        el.style.setProperty('--sheen-opacity', sheenOpacity.toFixed(2));
+        el.style.setProperty('--spine-glint', '0.52');
+      } else {
+        const isHovered = i === hoveredSpineIdx;
+        const normPos = count > 1 ? (i / (count - 1)) * 2 - 1 : 0;
+        const prox = clamp(1 - Math.abs(normPos - lightX) * 0.85, 0, 1);
+        const spineGlint = isHovered ? 0.95 : 0.22 + prox * 0.42;
+        el.style.setProperty('--spine-glint', spineGlint.toFixed(2));
+        el.style.setProperty('--sheen-opacity', isHovered ? '0.88' : '0.45');
+      }
+    }
+
+    function renderFloorShadows() {
+      if (!shadowCtx || !shadowCanvas) return;
+      shadowCtx.clearRect(0, 0, trackW, SHADOW_CANVAS_H);
+
+      const centerX = trackW / 2;
+      const lampX = centerX + lightX * Math.min(trackW * 0.56, 760);
+      const shadowLen = Math.max(96, Math.min(198, 142 + lightY * 48));
+
+      for (let i = 0; i < count; i++) {
+        const s = states[i];
+        const isAct = i === activeIdx;
+        const dispRy = s.ry + s.hoverRy;
+        const rad = (dispRy * Math.PI) / 180;
+        const projW = Math.abs(Math.cos(rad)) * bookW + Math.abs(Math.sin(rad)) * bookDepths[i];
+        const screenX = centerX + s.x;
+
+        const dx = screenX - lampX;
+        const skew = Math.max(-1.05, Math.min(1.05, dx / 440));
+        const liftFade = Math.max(0.55, 1 + s.hoverY / 42);
+
+        shadowCtx.save();
+        shadowCtx.setTransform(1, 0, skew, 1, screenX, 4);
+        shadowCtx.globalAlpha = (isAct ? 0.72 : 0.52) * liftFade;
+        shadowCtx.drawImage(
+          castSprite,
+          -projW * 0.62,
+          -12,
+          projW * 1.24,
+          shadowLen * (isAct ? 1.08 : 0.92)
+        );
+        shadowCtx.restore();
+
+        const vol = volumePayloads[i];
+        shadowCtx.save();
+        const reflGrad = shadowCtx.createLinearGradient(0, 4, 0, 56);
+        reflGrad.addColorStop(0, vol.coverBg);
+        reflGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        shadowCtx.globalAlpha = (isAct ? 0.15 : 0.08) * liftFade;
+        shadowCtx.fillStyle = reflGrad;
+        shadowCtx.fillRect(screenX - projW * 0.48, 4, projW * 0.96, 52);
+        shadowCtx.restore();
+
+        shadowCtx.save();
+        shadowCtx.globalAlpha = (isAct ? 0.74 : 0.58) * liftFade;
+        shadowCtx.drawImage(contactSprite, screenX - projW * 0.56, -4, projW * 1.12, 18);
+        shadowCtx.restore();
+      }
+    }
+
+    function tick(now: number) {
+      if (signal.aborted) return;
+      const dt = lastFrameTs > 0 ? Math.min(0.05, Math.max(0.001, (now - lastFrameTs) / 1000)) : 1 / 60;
+      lastFrameTs = now;
+
+      let moving = false;
+
+      // Framerate-independent viscous smoothing factors (zero overshoot at 60Hz, 120Hz, 144Hz, 240Hz!)
+      const lightAlpha = 1 - Math.exp(-dt * 6.5);
+      const hoverAlpha = 1 - Math.exp(-dt * 7.2);
+      const dragAlpha = 1 - Math.exp(-dt * 16.0);
+      const sheenDecay = Math.exp(-dt * 4.2);
+
+      const dlx = targetLightX - lightX;
+      const dly = targetLightY - lightY;
+      if (Math.abs(dlx) > 0.0015 || Math.abs(dly) > 0.0015) {
+        lightX += dlx * lightAlpha;
+        lightY += dly * lightAlpha;
+        moving = true;
+      } else {
+        lightX = targetLightX;
+        lightY = targetLightY;
+      }
+
+      if (spotlight) {
+        const sx = 50 + lightX * 26;
+        const sy = 26 + lightY * 18;
+        spotlight.style.setProperty('--spot-x', `${sx.toFixed(1)}%`);
+        spotlight.style.setProperty('--spot-y', `${sy.toFixed(1)}%`);
+      }
+
+      for (let i = 0; i < count; i++) {
+        const s = states[i];
+        const isAct = i === activeIdx;
+
+        // 1. Primary pose: smooth timed cubic-bezier glide (strictly zero bounce) or viscous drag
+        if (isDragging && isAct) {
+          s.tweenDur = 0;
+          const dry = s.targetRy - s.ry;
+          const drx = s.targetRx - s.rx;
+          if (Math.abs(dry) > 0.03 || Math.abs(drx) > 0.03) {
+            s.ry += dry * dragAlpha;
+            s.rx += drx * dragAlpha;
+            moving = true;
+          } else {
+            s.ry = s.targetRy;
+            s.rx = s.targetRx;
+          }
+        } else if (s.tweenDur > 0) {
+          const rawT = (now - s.tweenStart) / s.tweenDur;
+          if (rawT >= 1) {
+            s.x = s.targetX;
+            s.ry = s.targetRy;
+            s.rx = s.targetRx;
+            s.tz = s.targetTz;
+            s.tweenDur = 0;
+          } else {
+            const p = easeGallery(rawT);
+            s.x = s.fromX + (s.targetX - s.fromX) * p;
+            s.ry = s.fromRy + (s.targetRy - s.fromRy) * p;
+            s.rx = s.fromRx + (s.targetRx - s.fromRx) * p;
+            s.tz = s.fromTz + (s.targetTz - s.fromTz) * p;
+            moving = true;
+          }
+        }
+
+        // 2. Secondary hover offsets: calm pure exponential smoothing
+        const dhy = s.targetHoverY - s.hoverY;
+        const dhry = s.targetHoverRy - s.hoverRy;
+        const dhrx = s.targetHoverRx - s.hoverRx;
+        const dhtz = s.targetHoverTz - s.hoverTz;
+        if (
+          Math.abs(dhy) > 0.04 ||
+          Math.abs(dhry) > 0.03 ||
+          Math.abs(dhrx) > 0.03 ||
+          Math.abs(dhtz) > 0.04
+        ) {
+          s.hoverY += dhy * hoverAlpha;
+          s.hoverRy += dhry * hoverAlpha;
+          s.hoverRx += dhrx * hoverAlpha;
+          s.hoverTz += dhtz * hoverAlpha;
+          moving = true;
+        } else {
+          s.hoverY = s.targetHoverY;
+          s.hoverRy = s.targetHoverRy;
+          s.hoverRx = s.targetHoverRx;
+          s.hoverTz = s.targetHoverTz;
+        }
+
+        if (Math.abs(s.sheenWave) > 0.15) {
+          s.sheenWave *= sheenDecay;
+          moving = true;
+        } else {
+          s.sheenWave = 0;
+        }
+
+        const dispRy = s.ry + s.hoverRy;
+        const dispRx = s.rx + s.hoverRx;
+        const dispTz = s.tz + s.hoverTz;
+
+        const carrier = carriers[i];
+        if (carrier) {
+          const px = moving ? (s.x - bookW / 2).toFixed(2) : Math.round(s.x - bookW / 2);
+          const py = moving ? s.hoverY.toFixed(2) : Math.round(s.hoverY);
+          carrier.style.transform = `translate3d(${px}px, calc(-50% + ${py}px), 0)`;
+        }
+
+        const hb = hitboxes[i];
+        if (hb) {
+          const hitW = Number(hb.dataset.hitW || bookDepths[i]);
+          hb.style.transform = `translate3d(${(s.x - hitW / 2).toFixed(1)}px, -50%, 0)`;
+        }
+
+        const el = bookEls[i];
+        if (el) {
+          el.style.transform = `translate3d(0, 0, ${dispTz.toFixed(1)}px) rotateX(${dispRx.toFixed(2)}deg) rotateY(${dispRy.toFixed(2)}deg)`;
+          updateBookLighting(i, el, dispRy, dispRx);
+        }
+      }
+
+      renderFloorShadows();
+
+      if (moving || isDragging) {
+        activeRafId = requestAnimationFrame(tick);
+      } else {
+        activeRafId = null;
+        lastFrameTs = 0;
+      }
+    }
+
+    function wake() {
+      if (activeRafId === null && !signal.aborted) {
+        lastFrameTs = 0;
+        activeRafId = requestAnimationFrame(tick);
+      }
+    }
+
+    section.addEventListener(
+      'pointermove',
+      (e) => {
+        if (isTransitioning) return;
+        const rect = section.getBoundingClientRect();
+        targetLightX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        targetLightY = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+        wake();
+      },
+      { signal }
+    );
+
+    section.addEventListener(
+      'pointerleave',
+      () => {
+        if (isTransitioning) return;
+        targetLightX = -0.3;
+        targetLightY = -0.18;
+        isHoveringActive = false;
+        hoveredSpineIdx = -1;
+        wake();
+      },
+      { signal }
+    );
+
+    hitboxes.forEach((hb, idx) => {
+      hb.addEventListener(
+        'pointerenter',
+        () => {
+          if (isTransitioning) return;
+          if (idx === activeIdx) {
+            isHoveringActive = true;
+          } else {
+            hoveredSpineIdx = idx;
+            // Calm, unhurried spine pull-out preview on hover
+            states[idx].targetHoverY = -12;
+            states[idx].targetHoverTz = 18;
+            states[idx].targetHoverRy = idx < activeIdx ? -9 : -11;
+          }
+          wake();
+        },
+        { signal }
+      );
+
+      hb.addEventListener(
+        'pointerleave',
+        () => {
+          if (isTransitioning) return;
+          if (idx === activeIdx) {
+            isHoveringActive = false;
+            if (!isDragging) {
+              states[idx].targetHoverRy = 0;
+              states[idx].targetHoverRx = 0;
+            }
+          } else {
+            if (hoveredSpineIdx === idx) hoveredSpineIdx = -1;
+            states[idx].targetHoverY = 0;
+            states[idx].targetHoverTz = 0;
+            states[idx].targetHoverRy = 0;
+          }
+          wake();
+        },
+        { signal }
+      );
+
+      hb.addEventListener(
+        'pointerdown',
+        (e) => {
+          if (isTransitioning) return;
+          if (idx !== activeIdx) {
+            selectBook(idx);
+            return;
+          }
+          isDragging = true;
+          dragMoved = false;
+          dragStartX = e.clientX;
+          dragStartY = e.clientY;
+          states[idx].ry += states[idx].hoverRy;
+          states[idx].rx += states[idx].hoverRx;
+          states[idx].hoverRy = 0;
+          states[idx].targetHoverRy = 0;
+          states[idx].hoverRx = 0;
+          states[idx].targetHoverRx = 0;
+          states[idx].targetRy = states[idx].ry;
+          states[idx].targetRx = states[idx].rx;
+          dragStartRotY = states[idx].ry;
+          dragStartRotX = states[idx].rx;
+          hb.setPointerCapture?.(e.pointerId);
+          wake();
+        },
+        { signal }
+      );
+
+      hb.addEventListener(
+        'pointermove',
+        (e) => {
+          if (isTransitioning || idx !== activeIdx) return;
+
+          if (isDragging) {
+            const dx = e.clientX - dragStartX;
+            const dy = e.clientY - dragStartY;
+            if (!dragMoved && Math.hypot(dx, dy) >= 6) {
+              dragMoved = true;
+              hb.classList.add('is-dragging');
+            }
+            if (dragMoved) {
+              states[idx].targetRy = dragStartRotY + dx * 0.58;
+              states[idx].targetRx = Math.max(-24, Math.min(24, dragStartRotX - dy * 0.28));
+              wake();
+            }
+            return;
+          }
+
+          const rect = hb.getBoundingClientRect();
+          const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+          states[idx].targetHoverRy = nx * 9;
+          states[idx].targetHoverRx = -ny * 6;
+          wake();
+        },
+        { signal }
+      );
+
+      hb.addEventListener(
+        'pointerup',
+        (e) => {
+          if (idx !== activeIdx || !isDragging) return;
+          isDragging = false;
+          hb.classList.remove('is-dragging');
+          hb.releasePointerCapture?.(e.pointerId);
+
+          if (!dragMoved) {
+            enterActiveBook();
+            return;
+          }
+
+          const norm = (((states[idx].targetRy % 360) + 360) % 360);
+          flippedBack = norm > 95 && norm < 265;
+          syncChrome();
+          wake();
+        },
+        { signal }
+      );
     });
 
-    hb.addEventListener('dblclick', () => {
-      if (idx !== activeIdx) return;
-      window.location.href = `/volumes/${volumePayloads[idx].id}`;
+    titleBtns.forEach((btn, idx) =>
+      btn.addEventListener('click', () => selectBook(idx), { signal })
+    );
+    document
+      .getElementById('shelf-prev')
+      ?.addEventListener('click', () => selectBook(activeIdx - 1), { signal });
+    document
+      .getElementById('shelf-next')
+      ?.addEventListener('click', () => selectBook(activeIdx + 1), { signal });
+
+    document.getElementById('flip-active-book')?.addEventListener(
+      'click',
+      () => {
+        if (isTransitioning) return;
+        flippedBack = !flippedBack;
+        const s = states[activeIdx];
+        s.fromX = s.x;
+        s.fromRy = s.ry + s.hoverRy;
+        s.fromRx = s.rx + s.hoverRx;
+        s.fromTz = s.tz;
+        s.hoverRy = 0;
+        s.targetHoverRy = 0;
+        s.hoverRx = 0;
+        s.targetHoverRx = 0;
+        s.targetRy = flippedBack ? 168 : REST_ACTIVE_RY;
+        s.targetRx = REST_ACTIVE_RX;
+        s.tweenStart = performance.now();
+        s.tweenDur = FLIP_DURATION_MS;
+        s.sheenWave = flippedBack ? 32 : -32;
+        syncChrome();
+        wake();
+      },
+      { signal }
+    );
+
+    document.getElementById('open-active-book')?.addEventListener(
+      'click',
+      (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        enterActiveBook();
+      },
+      { signal }
+    );
+
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        const searchOpen = !document.getElementById('search-modal')?.classList.contains('hidden');
+        if (searchOpen || isTransitioning) return;
+        if (e.key === 'ArrowLeft') selectBook(activeIdx - 1);
+        if (e.key === 'ArrowRight') selectBook(activeIdx + 1);
+        if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON' && document.activeElement?.tagName !== 'A') {
+          enterActiveBook();
+        }
+      },
+      { signal }
+    );
+
+    window.addEventListener('resize', () => measureMetrics(true), { signal });
+
+    // Initial state sync & symmetrical return-from-book spine fan-in
+    carriers.forEach((carrier, i) => {
+      carrier.style.zIndex = i === activeIdx ? '20' : '10';
+      carrier.style.transitionDelay = '0ms';
+      carrier.style.viewTransitionName = '';
+      if (isReturningFromBook && i !== activeIdx) {
+        carrier.style.opacity = '0';
+      } else {
+        carrier.style.opacity = '1';
+      }
+      const el = bookEls[i];
+      if (el) el.style.viewTransitionName = '';
     });
-  });
 
-  titleBtns.forEach((btn, idx) => btn.addEventListener('click', () => selectBook(idx)));
-  document.getElementById('shelf-prev')?.addEventListener('click', () => selectBook(activeIdx - 1));
-  document.getElementById('shelf-next')?.addEventListener('click', () => selectBook(activeIdx + 1));
-
-  document.getElementById('flip-active-book')?.addEventListener('click', () => {
-    flippedBack = !flippedBack;
-    states[activeIdx].targetRy = flippedBack ? 170 : REST_ACTIVE_RY;
-    states[activeIdx].targetRx = REST_ACTIVE_RX;
     syncChrome();
-    wake();
-  });
+    measureMetrics(true, isReturningFromBook);
 
-  document.addEventListener('keydown', (e) => {
-    const searchOpen = !document.getElementById('search-modal')?.classList.contains('hidden');
-    if (searchOpen) return;
-    if (e.key === 'ArrowLeft') selectBook(activeIdx - 1);
-    if (e.key === 'ArrowRight') selectBook(activeIdx + 1);
-  });
+    if (isReturningFromBook) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (signal.aborted) return;
+          carriers.forEach((carrier, i) => {
+            if (i !== activeIdx) {
+              const dist = Math.abs(i - activeIdx);
+              carrier.style.transitionDelay = `${Math.min(180, dist * 35)}ms`;
+              carrier.style.opacity = '1';
+              states[i].targetTz = restingSpineTz(i, activeIdx);
+            }
+          });
+          beginTweenForAll(RETURN_DURATION_MS);
+          wake();
+        });
+      });
+    }
+  }
 
-  window.addEventListener('resize', () => measureMetrics(true));
-
-  syncChrome();
-  measureMetrics(true);
+  document.addEventListener('astro:page-load', initShelf);
+  document.addEventListener('astro:before-swap', cleanupShelf);
 </script>

@@ -5,10 +5,12 @@ interface Props {
   volume: VolumeMeta;
   size?: 'hero' | 'lg';
   idPrefix?: string;
+  depthRatio?: number;
 }
 
-const { volume, size = 'hero', idPrefix = 'book' } = Astro.props;
+const { volume, size = 'hero', idPrefix = 'book', depthRatio = 0.132 } = Astro.props;
 const isHero = size === 'hero';
+const isSlim = depthRatio < 0.105;
 ---
 
 <div
@@ -16,7 +18,9 @@ const isHero = size === 'hero';
   data-book3d
   data-size={size}
   data-volume-id={volume.id}
+  data-material={volume.designKey}
   id={`${idPrefix}-${volume.id}`}
+  style={`--book-accent: ${volume.coverAccent}; --book-bg: ${volume.coverBg}; --depth-ratio: ${depthRatio};`}
 >
   <!-- ======================================================================
        1. FRONT COVER — CRISP NATIVE HTML TYPOGRAPHY + ARCHITECTURE ARTWORK
@@ -25,7 +29,12 @@ const isHero = size === 'hero';
     class="book3d-face book3d-front relative overflow-hidden"
     style={`background-color: ${volume.coverBg}; color: ${volume.coverText};`}
   >
-    <div class="book3d-glare" data-glare></div>
+    <!-- Physical Hardcover Hinge Crease + Dynamic Dual-Tone Glint & Board Rim -->
+    <div class="book3d-hinge" aria-hidden="true"></div>
+    <!-- Material-Aware Directional Specular Sheen + Cursor Key-Light -->
+    <div class="book3d-sheen" data-glare aria-hidden="true"></div>
+    <!-- Localized Metallic Foil / Letterpress Shimmer Layer -->
+    <div class="book3d-foil-glint" aria-hidden="true"></div>
 
     {/* ---------- 01. MySQL: Olive Buckram Monograph + InnoDB B+ Tree ---------- */}
     {volume.designKey === 'mysql' && (
@@ -372,18 +381,15 @@ const isHero = size === 'hero';
       </div>
     )}
 
-    {/* ---------- 04. AI Agents: Matte Verdigris-Slate Linen + ReAct Loop & Agent Pillars ---------- */}
+    {/* ---------- 04. AI Agents: Mineral-Dyed Verdigris Washi Paper + ReAct Loop & Agent Pillars ---------- */}
     {volume.designKey === 'agent' && (
-      <div
-        class="relative z-10 w-full h-full flex flex-col justify-between p-5 sm:p-6 pl-7 sm:pl-8 text-[#EFECE4]"
-        style="background: radial-gradient(ellipse 74% 62% at 48% 36%, #244244 0%, #1D3536 56%, #142627 100%);"
-      >
-        <!-- Tactile cross-woven matte linen micro-texture -->
-        <div
-          class="pointer-events-none absolute inset-0 opacity-90"
-          style="background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.022) 0px, rgba(255, 255, 255, 0.022) 1px, transparent 1px, transparent 3px), repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0px, rgba(0, 0, 0, 0.05) 1px, transparent 1px, transparent 3px);"
+      <div class="relative z-10 w-full h-full flex flex-col justify-between p-5 sm:p-6 pl-7 sm:pl-8 text-[#EFECE4]">
+        <img
+          src="/covers/agent-washi.jpg"
+          alt=""
           aria-hidden="true"
-        ></div>
+          class="pointer-events-none absolute inset-0 w-full h-full object-cover"
+        />
 
         <!-- Crisp architectural monograph inner frame -->
         <div class="relative z-10 w-full h-full border border-[#7CB5AD]/28 flex flex-col justify-between p-4 sm:p-5 overflow-hidden">
@@ -555,18 +561,15 @@ const isHero = size === 'hero';
       </div>
     )}
 
-    {/* ---------- 05. JUC: Swiss Bauhaus Cobalt Buckram + Thread Lanes, CAS Block & AQS CLH Queue ---------- */}
+    {/* ---------- 05. JUC: Swiss Bauhaus Cobalt Pressed Felt Board + Thread Lanes, CAS Block & AQS CLH Queue ---------- */}
     {volume.designKey === 'juc' && (
-      <div
-        class="relative z-10 w-full h-full flex flex-col justify-between p-5 sm:p-6 pl-7 sm:pl-8 text-[#F4F2EC]"
-        style="background: radial-gradient(ellipse 76% 62% at 46% 32%, #2958A6 0%, #224B8F 58%, #18366B 100%);"
-      >
-        <!-- Tactile matte buckram fine vertical-horizontal weave -->
-        <div
-          class="pointer-events-none absolute inset-0 opacity-85"
-          style="background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.022) 0px, rgba(255, 255, 255, 0.022) 1px, transparent 1px, transparent 3px), repeating-linear-gradient(90deg, rgba(8, 18, 40, 0.06) 0px, rgba(8, 18, 40, 0.06) 1px, transparent 1px, transparent 3px);"
+      <div class="relative z-10 w-full h-full flex flex-col justify-between p-5 sm:p-6 pl-7 sm:pl-8 text-[#F4F2EC]">
+        <img
+          src="/covers/juc-felt.jpg"
+          alt=""
           aria-hidden="true"
-        ></div>
+          class="pointer-events-none absolute inset-0 w-full h-full object-cover"
+        />
 
         <!-- Crisp Swiss International Style inner layout -->
         <div class="relative z-10 w-full h-full flex flex-col justify-between p-1">
@@ -653,25 +656,189 @@ const isHero = size === 'hero';
       </div>
     )}
 
-    {/* ---------- 06. JVM: Roasted Espresso Bronze Cloth + 0xCAFEBABE, Classloader & Generational Heap GC ---------- */}
-    {volume.designKey === 'jvm' && (
-      <div
-        class="relative z-10 w-full h-full flex flex-col justify-between p-5 sm:p-6 pl-7 sm:pl-8 text-[#F2ECE0]"
-        style="background: radial-gradient(ellipse 76% 64% at 46% 32%, #342923 0%, #261E1A 56%, #1B1512 100%);"
-      >
-        <!-- Tactile matte espresso-bronze cross-woven cloth grain -->
-        <div
-          class="pointer-events-none absolute inset-0 opacity-90"
-          style="background-image: repeating-linear-gradient(0deg, rgba(255, 240, 220, 0.024) 0px, rgba(255, 240, 220, 0.024) 1px, transparent 1px, transparent 3px), repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.08) 0px, rgba(0, 0, 0, 0.08) 1px, transparent 1px, transparent 3px);"
+    {/* ---------- 06. Elasticsearch: Tuscan Ochre Unryu Mulberry Paper + Inverted Index & Shards ---------- */}
+    {volume.designKey === 'elasticsearch' && (
+      <div class="relative z-10 w-full h-full flex flex-col justify-between p-5 sm:p-6 pl-7 sm:pl-8 text-[#171A1D]">
+        <img
+          src="/covers/es-mulberry.jpg"
+          alt=""
           aria-hidden="true"
-        ></div>
+          class="pointer-events-none absolute inset-0 w-full h-full object-cover"
+        />
+
+        <!-- Crisp fine-press archival hairline frame -->
+        <div class="relative z-10 w-full h-full border border-[#171A1D]/30 flex flex-col justify-between p-4 sm:p-5 overflow-hidden">
+          <!-- Top Archival Strip & Editorial Title -->
+          <div>
+            <div class="flex items-center justify-between pb-2 border-b-[1.5px] border-[#171A1D] font-mono-meta text-[7.5px] tracking-[0.2em] uppercase">
+              <span class="font-bold text-[#171A1D]">NO. 06</span>
+              <span class="font-semibold text-[#0B4F53]">LUCENE · DISTRIBUTED</span>
+            </div>
+
+            <div class="mt-3.5">
+              <h3
+                class:list={[
+                  'font-editorial font-bold tracking-[-0.025em] leading-[0.96] text-[#14171A] whitespace-nowrap',
+                  isHero ? 'text-[2.65rem]' : 'text-[2.05rem]',
+                ]}
+              >
+                Elasticsearch
+              </h3>
+              <div class="flex items-center gap-2 mt-2">
+                <span class="w-8 h-[1.5px] bg-[#0B4F53] inline-block"></span>
+                <span class="w-11 h-[1px] bg-[#171A1D]/55 inline-block"></span>
+              </div>
+              <p class="font-book-serif italic text-[12.5px] leading-snug text-[#272B30] mt-1.5">
+                Inverted Index, Lucene &amp; Sharding
+              </p>
+            </div>
+          </div>
+
+          <!-- Centerpiece Crisp Vector Elasticsearch Internals: Inverted Index FST + Distributed Shards -->
+          <div class="relative my-auto py-1">
+            <svg
+              class="w-full h-auto block"
+              viewBox="0 0 264 166"
+              fill="none"
+              aria-hidden="true"
+            >
+              <!-- Part A: Lucene Inverted Index (Term Dictionary FST -> Postings Lists + BM25) -->
+              <g transform="translate(2, 2)">
+                <rect x="0" y="0" width="260" height="76" stroke="#171A1D" stroke-opacity="0.38" stroke-width="0.9" fill="#F6E9CE" fill-opacity="0.22" />
+                <text x="8" y="11.5" fill="#0B4F53" font-family="JetBrains Mono, monospace" font-size="6.1" font-weight="700" letter-spacing="0.7">INVERTED INDEX · FST → POSTINGS</text>
+                <text x="252" y="11.5" text-anchor="end" fill="#171A1D" fill-opacity="0.72" font-family="JetBrains Mono, monospace" font-size="5.6">BM25</text>
+
+                <!-- Row 1: "lucene" -> [1, 4, 9] -->
+                <rect x="8" y="18" width="54" height="14" stroke="#171A1D" stroke-width="0.9" fill="#F7EBD2" fill-opacity="0.42" />
+                <text x="35" y="27.2" text-anchor="middle" fill="#171A1D" font-family="JetBrains Mono, monospace" font-size="6.3" font-weight="600">"lucene"</text>
+                <line x1="62" y1="25" x2="84" y2="25" stroke="#171A1D" stroke-width="0.9" />
+                <path d="M81 22.8 L84.5 25 L81 27.2" stroke="#171A1D" stroke-width="0.9" />
+
+                <g transform="translate(86, 18)">
+                  <rect x="0" y="0" width="24" height="14" stroke="#171A1D" stroke-opacity="0.65" stroke-width="0.85" />
+                  <text x="12" y="9.2" text-anchor="middle" fill="#171A1D" font-family="JetBrains Mono, monospace" font-size="6.3">#1</text>
+                  <line x1="24" y1="7" x2="32" y2="7" stroke="#171A1D" stroke-opacity="0.55" stroke-width="0.85" />
+                  <rect x="32" y="0" width="24" height="14" fill="#0B4F53" stroke="#0B4F53" stroke-width="0.9" />
+                  <text x="44" y="9.2" text-anchor="middle" fill="#F5E9CE" font-family="JetBrains Mono, monospace" font-size="6.3" font-weight="700">#4</text>
+                  <line x1="56" y1="7" x2="64" y2="7" stroke="#171A1D" stroke-opacity="0.55" stroke-width="0.85" />
+                  <rect x="64" y="0" width="24" height="14" stroke="#171A1D" stroke-opacity="0.65" stroke-width="0.85" />
+                  <text x="76" y="9.2" text-anchor="middle" fill="#171A1D" font-family="JetBrains Mono, monospace" font-size="6.3">#9</text>
+                </g>
+                <text x="252" y="27.2" text-anchor="end" fill="#0B4F53" font-family="JetBrains Mono, monospace" font-size="6" font-weight="700">2.84</text>
+
+                <!-- Row 2: "shard" -> [2, 4, 7] -->
+                <rect x="8" y="37" width="54" height="14" stroke="#0B4F53" stroke-width="0.95" fill="#0B4F53" fill-opacity="0.14" />
+                <text x="35" y="46.2" text-anchor="middle" fill="#0B4F53" font-family="JetBrains Mono, monospace" font-size="6.3" font-weight="700">"shard"</text>
+                <line x1="62" y1="44" x2="84" y2="44" stroke="#0B4F53" stroke-width="1" />
+                <path d="M81 41.8 L84.5 44 L81 46.2" stroke="#0B4F53" stroke-width="1" />
+
+                <g transform="translate(86, 37)">
+                  <rect x="0" y="0" width="24" height="14" stroke="#171A1D" stroke-opacity="0.65" stroke-width="0.85" />
+                  <text x="12" y="9.2" text-anchor="middle" fill="#171A1D" font-family="JetBrains Mono, monospace" font-size="6.3">#2</text>
+                  <line x1="24" y1="7" x2="32" y2="7" stroke="#0B4F53" stroke-width="0.9" />
+                  <rect x="32" y="0" width="24" height="14" fill="#0B4F53" stroke="#0B4F53" stroke-width="0.9" />
+                  <text x="44" y="9.2" text-anchor="middle" fill="#F5E9CE" font-family="JetBrains Mono, monospace" font-size="6.3" font-weight="700">#4</text>
+                  <line x1="56" y1="7" x2="64" y2="7" stroke="#171A1D" stroke-opacity="0.55" stroke-width="0.85" />
+                  <rect x="64" y="0" width="24" height="14" stroke="#171A1D" stroke-opacity="0.65" stroke-width="0.85" />
+                  <text x="76" y="9.2" text-anchor="middle" fill="#171A1D" font-family="JetBrains Mono, monospace" font-size="6.3">#7</text>
+                </g>
+                <text x="252" y="46.2" text-anchor="end" fill="#0B4F53" font-family="JetBrains Mono, monospace" font-size="6" font-weight="700">2.41</text>
+
+                <!-- Row 3: "token" -> [4, 6, 8] -->
+                <rect x="8" y="56" width="54" height="14" stroke="#171A1D" stroke-width="0.9" fill="#F7EBD2" fill-opacity="0.42" />
+                <text x="35" y="65.2" text-anchor="middle" fill="#171A1D" font-family="JetBrains Mono, monospace" font-size="6.3" font-weight="600">"token"</text>
+                <line x1="62" y1="63" x2="84" y2="63" stroke="#171A1D" stroke-width="0.9" />
+                <path d="M81 60.8 L84.5 63 L81 65.2" stroke="#171A1D" stroke-width="0.9" />
+
+                <g transform="translate(86, 56)">
+                  <rect x="0" y="0" width="24" height="14" fill="#171A1D" />
+                  <text x="12" y="9.2" text-anchor="middle" fill="#F3E5C5" font-family="JetBrains Mono, monospace" font-size="6.3" font-weight="700">#4</text>
+                  <line x1="24" y1="7" x2="32" y2="7" stroke="#171A1D" stroke-opacity="0.55" stroke-width="0.85" />
+                  <rect x="32" y="0" width="24" height="14" stroke="#171A1D" stroke-opacity="0.65" stroke-width="0.85" />
+                  <text x="44" y="9.2" text-anchor="middle" fill="#171A1D" font-family="JetBrains Mono, monospace" font-size="6.3">#6</text>
+                  <line x1="56" y1="7" x2="64" y2="7" stroke="#171A1D" stroke-opacity="0.55" stroke-width="0.85" />
+                  <rect x="64" y="0" width="24" height="14" stroke="#171A1D" stroke-opacity="0.65" stroke-width="0.85" />
+                  <text x="76" y="9.2" text-anchor="middle" fill="#171A1D" font-family="JetBrains Mono, monospace" font-size="6.3">#8</text>
+                </g>
+                <text x="252" y="65.2" text-anchor="end" fill="#171A1D" fill-opacity="0.72" font-family="JetBrains Mono, monospace" font-size="6">1.96</text>
+
+                <!-- SkipList / Intersect Connector Highlighting Doc #4 -->
+                <path d="M130 32 V37 M118 44 H114 V63 H110" stroke="#0B4F53" stroke-opacity="0.75" stroke-width="0.9" stroke-dasharray="2 1.5" />
+              </g>
+
+              <!-- Part B: Distributed Cluster Primary & Replica Shards Topology -->
+              <g transform="translate(2, 90)">
+                <text x="2" y="8" fill="#171A1D" font-family="JetBrains Mono, monospace" font-size="6" font-weight="700" letter-spacing="0.7">CLUSTER SHARDS · hash(_id) % P</text>
+                <text x="258" y="8" text-anchor="end" fill="#0B4F53" font-family="JetBrains Mono, monospace" font-size="5.6" font-weight="600">GREEN</text>
+
+                <!-- Node 01 -->
+                <g transform="translate(0, 14)">
+                  <rect x="0" y="0" width="80" height="58" stroke="#171A1D" stroke-opacity="0.55" stroke-width="0.9" fill="#F6E9CE" fill-opacity="0.18" />
+                  <text x="40" y="10.5" text-anchor="middle" fill="#171A1D" font-family="JetBrains Mono, monospace" font-size="6" font-weight="700">NODE 01</text>
+                  <rect x="8" y="16" width="64" height="16" fill="#171A1D" />
+                  <text x="40" y="26.5" text-anchor="middle" fill="#F3E5C5" font-family="JetBrains Mono, monospace" font-size="6.6" font-weight="700">PRIMARY P0</text>
+                  <rect x="8" y="36" width="64" height="16" stroke="#0B4F53" stroke-width="0.95" stroke-dasharray="2.5 2" />
+                  <text x="40" y="46.5" text-anchor="middle" fill="#0B4F53" font-family="JetBrains Mono, monospace" font-size="6.3" font-weight="600">REPLICA R2</text>
+                </g>
+
+                <!-- Node 02 -->
+                <g transform="translate(90, 14)">
+                  <rect x="0" y="0" width="80" height="58" stroke="#0B4F53" stroke-opacity="0.75" stroke-width="0.95" fill="#F6E9CE" fill-opacity="0.18" />
+                  <text x="40" y="10.5" text-anchor="middle" fill="#0B4F53" font-family="JetBrains Mono, monospace" font-size="6" font-weight="700">NODE 02</text>
+                  <rect x="8" y="16" width="64" height="16" fill="#0B4F53" />
+                  <text x="40" y="26.5" text-anchor="middle" fill="#F5E9CE" font-family="JetBrains Mono, monospace" font-size="6.6" font-weight="700">PRIMARY P1</text>
+                  <rect x="8" y="36" width="64" height="16" stroke="#171A1D" stroke-opacity="0.75" stroke-width="0.9" stroke-dasharray="2.5 2" />
+                  <text x="40" y="46.5" text-anchor="middle" fill="#171A1D" font-family="JetBrains Mono, monospace" font-size="6.3" font-weight="600">REPLICA R0</text>
+                </g>
+
+                <!-- Node 03 -->
+                <g transform="translate(180, 14)">
+                  <rect x="0" y="0" width="80" height="58" stroke="#171A1D" stroke-opacity="0.55" stroke-width="0.9" fill="#F6E9CE" fill-opacity="0.18" />
+                  <text x="40" y="10.5" text-anchor="middle" fill="#171A1D" font-family="JetBrains Mono, monospace" font-size="6" font-weight="700">NODE 03</text>
+                  <rect x="8" y="16" width="64" height="16" fill="#171A1D" />
+                  <text x="40" y="26.5" text-anchor="middle" fill="#F3E5C5" font-family="JetBrains Mono, monospace" font-size="6.6" font-weight="700">PRIMARY P2</text>
+                  <rect x="8" y="36" width="64" height="16" stroke="#0B4F53" stroke-width="0.95" stroke-dasharray="2.5 2" />
+                  <text x="40" y="46.5" text-anchor="middle" fill="#0B4F53" font-family="JetBrains Mono, monospace" font-size="6.3" font-weight="600">REPLICA R1</text>
+                </g>
+
+                <!-- Cross-Node Sync Connectors -->
+                <line x1="80" y1="38" x2="90" y2="54" stroke="#171A1D" stroke-opacity="0.6" stroke-width="0.9" stroke-dasharray="2 1.5" />
+                <line x1="170" y1="38" x2="180" y2="54" stroke="#0B4F53" stroke-opacity="0.75" stroke-width="0.9" stroke-dasharray="2 1.5" />
+              </g>
+            </svg>
+          </div>
+
+          <!-- Quiet Bottom Colophon -->
+          <div class="pt-2 border-t border-[#171A1D]/30 flex items-center justify-between">
+            <span class="font-mono-meta text-[7.2px] tracking-[0.18em] uppercase text-[#171A1D]/80 font-medium">
+              FST · BM25 · NRT SHARDS
+            </span>
+            <svg class="w-3.5 h-[18px] text-[#0B4F53] shrink-0" viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="1.85">
+              <rect x="4" y="3" width="16" height="24" rx="8" />
+              <rect x="7.5" y="6.5" width="9" height="10" rx="4.5" />
+              <line x1="7.5" y1="12" x2="7.5" y2="23.5" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    )}
+
+    {/* ---------- 07. JVM: Espresso Morocco Pebble Leather + 0xCAFEBABE, Classloader & Generational Heap GC ---------- */}
+    {volume.designKey === 'jvm' && (
+      <div class="relative z-10 w-full h-full flex flex-col justify-between p-5 sm:p-6 pl-7 sm:pl-8 text-[#F2ECE0]">
+        <img
+          src="/covers/jvm-leather.jpg"
+          alt=""
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 w-full h-full object-cover"
+        />
 
         <!-- Architectural HotSpot copper hairline frame -->
         <div class="relative z-10 w-full h-full border border-[#E39B4B]/26 flex flex-col justify-between p-4 sm:p-5 overflow-hidden">
           <!-- Top Archival Strip with Iconic 0xCAFEBABE Magic Number -->
           <div>
             <div class="flex items-center justify-between pb-2 border-b border-[#F2ECE0]/22 font-mono-meta text-[7.5px] tracking-[0.2em] uppercase">
-              <span class="font-semibold text-[#E39B4B]">NO. 06</span>
+              <span class="font-semibold text-[#E39B4B]">NO. 07</span>
               <span class="text-[#F2ECE0]/72">0xCAFEBABE</span>
             </div>
 
@@ -812,25 +979,22 @@ const isHero = size === 'hero';
       </div>
     )}
 
-    {/* ---------- 07. Game Theory: Princeton Archival Cotton Paper + Game Tree & Nash Matrix ---------- */}
+    {/* ---------- 08. Game Theory: Handmade Laid Cotton-Rag Paper + Game Tree & Nash Matrix ---------- */}
     {volume.designKey === 'game-theory' && (
-      <div
-        class="relative z-10 w-full h-full flex flex-col justify-between p-5 sm:p-6 pl-7 sm:pl-8 text-[#17191D]"
-        style="background: radial-gradient(ellipse 78% 66% at 46% 32%, #F2EDE2 0%, #EAE4D7 58%, #DFD8C6 100%);"
-      >
-        <!-- Tactile laid-paper horizontal fiber lines -->
-        <div
-          class="pointer-events-none absolute inset-0 opacity-85"
-          style="background-image: repeating-linear-gradient(0deg, rgba(64, 52, 38, 0.022) 0px, rgba(64, 52, 38, 0.022) 1px, transparent 1px, transparent 4px);"
+      <div class="relative z-10 w-full h-full flex flex-col justify-between p-5 sm:p-6 pl-7 sm:pl-8 text-[#17191D]">
+        <img
+          src="/covers/game-theory-rag.jpg"
+          alt=""
           aria-hidden="true"
-        ></div>
+          class="pointer-events-none absolute inset-0 w-full h-full object-cover"
+        />
 
         <!-- Classical Princeton / MIT Press scholarly border -->
         <div class="relative z-10 w-full h-full border border-[#17191D]/22 flex flex-col justify-between p-4 sm:p-5 overflow-hidden">
           <!-- Top Archival Strip & Editorial Title -->
           <div>
             <div class="flex items-center justify-between pb-2 border-b-[1.5px] border-[#17191D] font-mono-meta text-[7.5px] tracking-[0.2em] uppercase">
-              <span class="font-semibold text-[#9B2D26]">NO. 07</span>
+              <span class="font-semibold text-[#9B2D26]">NO. 08</span>
               <span class="text-[#17191D]/75">STRATEGY · EQUILIBRIUM</span>
             </div>
 
@@ -975,6 +1139,7 @@ const isHero = size === 'hero';
     class="book3d-face book3d-back relative overflow-hidden flex flex-col items-center justify-center p-10 text-center"
     style={`background-color: ${volume.coverBg}; color: ${volume.coverText};`}
   >
+    <div class="book3d-back-sheen" aria-hidden="true"></div>
     {volume.designKey === 'mysql' && (
       <img
         src="/covers/mysql-cloth.jpg"
@@ -997,6 +1162,46 @@ const isHero = size === 'hero';
         alt=""
         aria-hidden="true"
         class="pointer-events-none absolute inset-0 w-full h-full object-cover -scale-x-100"
+      />
+    )}
+    {volume.designKey === 'agent' && (
+      <img
+        src="/covers/agent-washi.jpg"
+        alt=""
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 w-full h-full object-cover -scale-x-100 opacity-95"
+      />
+    )}
+    {volume.designKey === 'juc' && (
+      <img
+        src="/covers/juc-felt.jpg"
+        alt=""
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 w-full h-full object-cover -scale-x-100 opacity-95"
+      />
+    )}
+    {volume.designKey === 'elasticsearch' && (
+      <img
+        src="/covers/es-mulberry.jpg"
+        alt=""
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 w-full h-full object-cover -scale-x-100 opacity-95"
+      />
+    )}
+    {volume.designKey === 'jvm' && (
+      <img
+        src="/covers/jvm-leather.jpg"
+        alt=""
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 w-full h-full object-cover -scale-x-100 opacity-95"
+      />
+    )}
+    {volume.designKey === 'game-theory' && (
+      <img
+        src="/covers/game-theory-rag.jpg"
+        alt=""
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 w-full h-full object-cover -scale-x-100 opacity-95"
       />
     )}
 
@@ -1025,11 +1230,13 @@ const isHero = size === 'hero';
                 ? 'color: #DFAD63;'
                 : volume.designKey === 'juc'
                   ? 'color: #E8A638;'
-                  : volume.designKey === 'jvm'
-                    ? 'color: #E39B4B;'
-                    : volume.designKey === 'game-theory'
-                      ? 'color: #9B2D26;'
-                      : undefined
+                  : volume.designKey === 'elasticsearch'
+                    ? 'color: #0B4F53;'
+                    : volume.designKey === 'jvm'
+                      ? 'color: #E39B4B;'
+                      : volume.designKey === 'game-theory'
+                        ? 'color: #9B2D26;'
+                        : undefined
           }
           viewBox="0 0 24 30"
           fill="none"
@@ -1128,7 +1335,12 @@ const isHero = size === 'hero';
         <span class="relative z-10 px-1.5 py-0.5 rounded-[1px] bg-[#F5EFE2]/95 font-mono-meta text-[8.5px] font-semibold tracking-[0.16em] text-[#6B2421] shadow-[0_1px_4px_rgba(0,0,0,0.28)]">
           03
         </span>
-        <div class="relative z-10 bg-[#F5EFE2] text-[#1D1412] px-2.5 py-6 border-y-2 border-[#6B2421] shadow-[0_2px_6px_rgba(0,0,0,0.32)] flex items-center justify-center">
+        <div
+          class:list={[
+            'relative z-10 bg-[#F5EFE2] text-[#1D1412] py-6 border-y-2 border-[#6B2421] shadow-[0_2px_6px_rgba(0,0,0,0.32)] flex items-center justify-center',
+            isSlim ? 'px-1.5' : 'px-2.5',
+          ]}
+        >
           <span
             class:list={[
               'font-editorial font-bold tracking-[0.08em] whitespace-nowrap',
@@ -1151,12 +1363,12 @@ const isHero = size === 'hero';
 
     {volume.designKey === 'agent' && (
       <>
-        <!-- Matte cross-woven verdigris-slate linen + brass & teal spine bands -->
-        <div
-          class="pointer-events-none absolute inset-0 opacity-85 z-0"
-          style="background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.024) 0px, rgba(255, 255, 255, 0.024) 1px, transparent 1px, transparent 3px), repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0px, rgba(0, 0, 0, 0.05) 1px, transparent 1px, transparent 3px);"
+        <img
+          src="/covers/agent-washi.jpg"
+          alt=""
           aria-hidden="true"
-        ></div>
+          class="pointer-events-none absolute inset-0 w-full h-full object-cover object-left"
+        />
         <div class="pointer-events-none absolute top-[62px] left-0 right-0 h-[1.5px] bg-[#DFAD63]/75 z-10"></div>
         <div class="pointer-events-none absolute top-[67px] left-0 right-0 h-[1px] bg-[#7CB5AD]/55 z-10"></div>
         <div class="pointer-events-none absolute bottom-[62px] left-0 right-0 h-[1.5px] bg-[#DFAD63]/75 z-10"></div>
@@ -1183,12 +1395,12 @@ const isHero = size === 'hero';
 
     {volume.designKey === 'juc' && (
       <>
-        <!-- Matte Swiss Cobalt Buckram Spine + Signal Amber Top Rule -->
-        <div
-          class="pointer-events-none absolute inset-0 opacity-85 z-0"
-          style="background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.022) 0px, rgba(255, 255, 255, 0.022) 1px, transparent 1px, transparent 3px), repeating-linear-gradient(90deg, rgba(8, 18, 40, 0.06) 0px, rgba(8, 18, 40, 0.06) 1px, transparent 1px, transparent 3px);"
+        <img
+          src="/covers/juc-felt.jpg"
+          alt=""
           aria-hidden="true"
-        ></div>
+          class="pointer-events-none absolute inset-0 w-full h-full object-cover object-left"
+        />
         <div class="pointer-events-none absolute top-[62px] left-0 right-0 h-[3px] bg-[#E8A638] z-10"></div>
         <div class="pointer-events-none absolute bottom-[62px] left-0 right-0 h-[1.5px] bg-[#F4F2EC]/35 z-10"></div>
 
@@ -1212,20 +1424,53 @@ const isHero = size === 'hero';
       </>
     )}
 
+    {volume.designKey === 'elasticsearch' && (
+      <>
+        <img
+          src="/covers/es-mulberry.jpg"
+          alt=""
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 w-full h-full object-cover object-left"
+        />
+        <!-- Obsidian ink archival headcap with Elastic teal hairline -->
+        <div class="pointer-events-none absolute top-0 left-0 right-0 h-[72px] bg-[#171A1D] z-[5]"></div>
+        <div class="pointer-events-none absolute top-[72px] left-0 right-0 h-[2px] bg-[#0B4F53] z-10"></div>
+        <div class="pointer-events-none absolute bottom-[62px] left-0 right-0 h-[1.5px] bg-[#171A1D]/30 z-10"></div>
+
+        <span class="relative z-10 font-mono-meta text-[9px] font-semibold tracking-[0.22em] uppercase text-[#EBC475]">
+          06
+        </span>
+        <span
+          class:list={[
+            'relative z-10 font-editorial font-bold tracking-[0.05em] whitespace-nowrap text-[#15181B]',
+            isHero ? 'text-[20px]' : 'text-[16.5px]',
+          ]}
+          style="writing-mode: vertical-rl; text-orientation: mixed;"
+        >
+          Elasticsearch
+        </span>
+        <svg class="relative z-10 w-[20px] h-[25px] text-[#171A1D]" viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="1.85">
+          <rect x="4" y="3" width="16" height="24" rx="8" />
+          <rect x="7.5" y="6.5" width="9" height="10" rx="4.5" />
+          <line x1="7.5" y1="12" x2="7.5" y2="23.5" />
+        </svg>
+      </>
+    )}
+
     {volume.designKey === 'jvm' && (
       <>
-        <!-- Matte Espresso Bronze Cloth Spine + HotSpot Copper Double Bands -->
-        <div
-          class="pointer-events-none absolute inset-0 opacity-85 z-0"
-          style="background-image: repeating-linear-gradient(0deg, rgba(255, 240, 220, 0.024) 0px, rgba(255, 240, 220, 0.024) 1px, transparent 1px, transparent 3px), repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.08) 0px, rgba(0, 0, 0, 0.08) 1px, transparent 1px, transparent 3px);"
+        <img
+          src="/covers/jvm-leather.jpg"
+          alt=""
           aria-hidden="true"
-        ></div>
+          class="pointer-events-none absolute inset-0 w-full h-full object-cover object-left"
+        />
         <div class="pointer-events-none absolute top-[62px] left-0 right-0 h-[1.5px] bg-[#E39B4B]/80 z-10"></div>
         <div class="pointer-events-none absolute bottom-[62px] left-0 right-0 h-[1.5px] bg-[#E39B4B]/80 z-10"></div>
         <div class="pointer-events-none absolute bottom-[67px] left-0 right-0 h-[1px] bg-[#C7A46B]/45 z-10"></div>
 
         <span class="relative z-10 font-mono-meta text-[9px] font-semibold tracking-[0.22em] uppercase text-[#E39B4B]">
-          06
+          07
         </span>
         <span
           class:list={[
@@ -1246,13 +1491,19 @@ const isHero = size === 'hero';
 
     {volume.designKey === 'game-theory' && (
       <>
+        <img
+          src="/covers/game-theory-rag.jpg"
+          alt=""
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 w-full h-full object-cover object-left"
+        />
         <!-- Homage to 1944 Princeton Press red spine label with gilt rule -->
-        <div class="pointer-events-none absolute top-0 left-0 right-0 h-[76px] bg-[#9B2D26] z-0"></div>
+        <div class="pointer-events-none absolute top-0 left-0 right-0 h-[76px] bg-[#9B2D26] z-[5]"></div>
         <div class="pointer-events-none absolute top-[76px] left-0 right-0 h-[1.5px] bg-[#B08943] z-10"></div>
         <div class="pointer-events-none absolute bottom-[62px] left-0 right-0 h-[1px] bg-[#17191D]/20 z-10"></div>
 
         <span class="relative z-10 font-mono-meta text-[9px] font-semibold tracking-[0.22em] uppercase text-[#EFE2C6]">
-          07
+          08
         </span>
         <span
           class:list={[

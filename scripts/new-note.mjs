@@ -9,8 +9,9 @@ const VOLUMES = [
   { id: 'redis', dir: '03-Redis', label: '03 · Redis', chapters: [] },
   { id: 'agent-basic', dir: '04-Agent-Basic', label: '04 · AI Agent Basics', chapters: [] },
   { id: 'juc', dir: '05-JUC', label: '05 · JUC', chapters: [] },
-  { id: 'jvm', dir: '06-JVM', label: '06 · JVM', chapters: [] },
-  { id: 'game-theory', dir: '07-Game-Theory', label: '07 · Game Theory', chapters: [] },
+  { id: 'elasticsearch', dir: '06-Elasticsearch', label: '06 · Elasticsearch', chapters: [] },
+  { id: 'jvm', dir: '07-JVM', label: '07 · JVM', chapters: [] },
+  { id: 'game-theory', dir: '08-Game-Theory', label: '08 · Game Theory', chapters: [] },
 ];
 
 const rl = readline.createInterface({ input, output });

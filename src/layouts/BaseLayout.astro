@@ -19,6 +19,7 @@ import '@fontsource/jetbrains-mono/700.css';
 import '@fontsource/noto-sans-sc/400.css';
 import '@fontsource/noto-sans-sc/600.css';
 
+import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import SearchModal from '../components/SearchModal.astro';
 import { getCollection } from 'astro:content';
@@ -53,11 +54,13 @@ const isGallery = theme === 'gallery';
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Pebble Press</title>
+    <ClientRouter />
   </head>
   <body class="flex flex-col min-h-screen">
     <!-- Zero-blur lightweight Masthead -->
     <header
       id="site-header"
+      transition:name="site-header"
       data-header-theme={theme}
       class:list={[
         'sticky top-0 z-40 border-b transition-colors duration-500',
@@ -153,6 +156,9 @@ const isGallery = theme === 'gallery';
 
     <script is:inline>
       (function () {
+        if (window.__pebbleCoreBound) return;
+        window.__pebbleCoreBound = true;
+
         const KEY = 'pebble-press-mastered-v1';
         window.PebbleMastery = {
           getAll() {
@@ -188,6 +194,133 @@ const isGallery = theme === 'gallery';
 
         syncHeader();
         window.addEventListener('pebble:mastery-changed', syncHeader);
+        document.addEventListener('astro:page-load', syncHeader);
+
+        // Coordinate shared 3D book View Transition on outer 2D perspective wrappers (never flattening preserve-3d!)
+        document.addEventListener('astro:before-preparation', (ev) => {
+          const fromPath = ev.from?.pathname || window.location.pathname;
+          const toPath = ev.to?.pathname || '';
+          const isShelfToVol = fromPath === '/' && toPath.startsWith('/volumes/');
+          const isVolToShelf = fromPath.startsWith('/volumes/') && toPath === '/';
+
+          document.querySelectorAll('[data-book-carrier], #detail-book-vt, [data-book3d]').forEach((el) => {
+            el.style.viewTransitionName = '';
+          });
+
+          if (isShelfToVol) {
+            const slug = toPath.replace(/^\/volumes\//, '').replace(/\/$/, '');
+            document.querySelectorAll('[data-book-carrier]').forEach((carrier) => {
+              const vid = carrier.querySelector('[data-book3d]')?.getAttribute('data-volume-id');
+              carrier.style.viewTransitionName = vid === slug ? 'pebble-active-book' : '';
+            });
+          } else if (isVolToShelf) {
+            const detailVt = document.getElementById('detail-book-vt');
+            if (detailVt) detailVt.style.viewTransitionName = 'pebble-active-book';
+          }
+        });
+
+        // Pre-align returning volume on '/' or entering volume on '/volumes/*' BEFORE View Transition captures new DOM
+        document.addEventListener('astro:before-swap', (ev) => {
+          const fromPath = ev.from?.pathname || window.location.pathname;
+          const toPath = ev.to?.pathname || '';
+          const doc = ev.newDocument;
+
+          if (fromPath === '/' && toPath.startsWith('/volumes/')) {
+            const detailVt = doc.getElementById('detail-book-vt');
+            if (detailVt) detailVt.style.viewTransitionName = 'pebble-active-book';
+            return;
+          }
+
+          if (toPath !== '/') return;
+
+          const lastVol = sessionStorage.getItem('pebble:last-volume');
+          const dir = sessionStorage.getItem('pebble:transition-dir');
+          if (!lastVol) return;
+
+          const dataEl = doc.getElementById('pebble-volumes-data');
+          if (!dataEl) return;
+
+          let vols = [];
+          try {
+            vols = JSON.parse(dataEl.textContent || '[]');
+          } catch {
+            return;
+          }
+
+          const activeIdx = vols.findIndex((v) => v.id === lastVol);
+          if (activeIdx < 0) return;
+          const vol = vols[activeIdx];
+
+          const section = doc.getElementById('volumes');
+          const header = doc.getElementById('site-header');
+          if (section) {
+            section.setAttribute('data-restore-volume', lastVol);
+            section.style.backgroundColor = vol.stageBg;
+            section.style.color = vol.stageAccent;
+          }
+          if (header && header.getAttribute('data-header-theme') === 'gallery') {
+            header.style.backgroundColor = vol.stageBg;
+            header.style.borderBottomColor = `color-mix(in srgb, ${vol.stageAccent} 22%, transparent)`;
+            header.style.color = vol.stageAccent;
+          }
+
+          // Compute exact variable-thickness shelf geometry synchronously so shared-element morph lands cleanly
+          const vh = window.innerHeight || 900;
+          const bookH = Math.max(360, Math.min(550, vh * 0.6));
+          const bookW = bookH * 0.678;
+          const spineGap = 14;
+          const activeFlankGap = 28;
+          const count = vols.length;
+          const widths = vols.map((v, i) => (i === activeIdx ? bookW : bookH * (v.depthRatio || 0.132)));
+          let totalW = 0;
+          for (let i = 0; i < count; i++) {
+            totalW += widths[i];
+            if (i < count - 1) totalW += i === activeIdx || i + 1 === activeIdx ? activeFlankGap : spineGap;
+          }
+
+          let cursor = -totalW / 2;
+          const carriers = doc.querySelectorAll('[data-book-carrier]');
+          const titleBtns = doc.querySelectorAll('[data-title-index]');
+          for (let i = 0; i < count; i++) {
+            const center = cursor + widths[i] / 2;
+            const carrier = carriers[i];
+            if (carrier) {
+              const isAct = i === activeIdx;
+              const bookEl = carrier.querySelector('[data-book3d]');
+              carrier.style.zIndex = isAct ? '20' : '10';
+              if (isAct) {
+                carrier.style.transform = `translate3d(${Math.round(center - bookW / 2)}px, -50%, 0)`;
+                carrier.style.opacity = '1';
+                if (dir === 'exit') carrier.style.viewTransitionName = 'pebble-active-book';
+                if (bookEl) {
+                  bookEl.style.transform = 'translate3d(0, 0, 34px) rotateX(1.5deg) rotateY(-12deg)';
+                }
+              } else {
+                const offset = i < activeIdx ? -56 : 56;
+                carrier.style.transform = `translate3d(${Math.round(center - bookW / 2 + (dir === 'exit' ? offset : 0))}px, -50%, 0)`;
+                if (dir === 'exit') carrier.style.opacity = '0';
+                carrier.style.viewTransitionName = '';
+                if (bookEl) {
+                  bookEl.style.transform = 'translate3d(0, 0, -10px) rotateX(0deg) rotateY(90deg)';
+                }
+              }
+            }
+            if (titleBtns[i]) {
+              titleBtns[i].className =
+                i === activeIdx
+                  ? 'title-strip-btn font-editorial whitespace-nowrap transition-all duration-300 cursor-pointer tracking-[-0.01em] text-[1.85rem] sm:text-[2.45rem] opacity-100 font-semibold leading-none'
+                  : 'title-strip-btn font-editorial whitespace-nowrap transition-all duration-300 cursor-pointer tracking-[-0.01em] text-xl sm:text-[1.8rem] opacity-35 hover:opacity-70 italic leading-none';
+            }
+            cursor += widths[i] + (i === activeIdx || i + 1 === activeIdx ? activeFlankGap : spineGap);
+          }
+
+          const counterEl = doc.getElementById('shelf-counter');
+          const bottomLabel = doc.getElementById('bottom-active-label');
+          const openLink = doc.getElementById('open-active-book');
+          if (counterEl) counterEl.textContent = `${String(activeIdx + 1).padStart(2, '0')} / ${String(count).padStart(2, '0')}`;
+          if (bottomLabel) bottomLabel.textContent = `${vol.title} — ${vol.subtitle}`;
+          if (openLink) openLink.setAttribute('href', `/volumes/${vol.id}`);
+        });
       })();
     </script>
   </body>

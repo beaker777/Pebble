@@ -125,10 +125,19 @@
 .book3d-object {
   --book-h: clamp(360px, 60vh, 550px);
   --book-w: calc(var(--book-h) * 0.678);
-  --book-d: calc(var(--book-h) * 0.132);
+  --book-d: calc(var(--book-h) * var(--depth-ratio, 0.132));
   --half-d: calc(var(--book-d) / 2);
   --board-overhang: 5px;
   --page-inset: 4px;
+
+  /* Dynamic Studio Lighting & Material Sheen Parameters (updated per frame) */
+  --sheen-pos: 26%;
+  --sheen-angle: 118deg;
+  --glare-x: 30%;
+  --glare-y: 24%;
+  --sheen-opacity: 0.72;
+  --hinge-glint: 0.55;
+  --spine-glint: 0.35;
 
   position: relative;
   width: var(--book-w);
@@ -144,7 +153,7 @@
 .book3d-object[data-size="lg"] {
   --book-h: clamp(340px, 48vh, 444px);
   --book-w: calc(var(--book-h) * 0.678);
-  --book-d: calc(var(--book-h) * 0.128);
+  --book-d: calc(var(--book-h) * var(--depth-ratio, 0.128));
 }
 
 .book3d-face {
@@ -153,18 +162,18 @@
   -webkit-backface-visibility: hidden;
 }
 
-/* 1. Front Cover — Dry Matte Uncoated Paper / Buckram Cloth (Zero Plastic Gloss) */
+/* 1. Front Cover — Physical Hardcover Board with Bevel & Multi-Layer Studio Lighting */
 .book3d-front {
   inset: 0;
   border-radius: 1.5px 4px 4px 1.5px;
   transform: translateZ(var(--half-d));
   overflow: hidden;
-  backface-visibility: visible;
-  -webkit-backface-visibility: visible;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    inset 0 -1px 3px rgba(0, 0, 0, 0.2),
-    inset -1px 0 3px rgba(0, 0, 0, 0.16);
+    inset 0 1px 0 rgba(255, 250, 238, 0.2),
+    inset 0 -1.5px 3px rgba(0, 0, 0, 0.28),
+    inset -1.5px 0 3px rgba(0, 0, 0, 0.22);
 }
 
 .book3d-front::before {
@@ -172,58 +181,278 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 4;
+  z-index: 24;
   background:
-    /* Authentic dry-pressed matte hardcover joint groove (no shiny streak) */
+    /* Authentic recessed hardcover joint crease shadow */
     linear-gradient(
       90deg,
-      rgba(0, 0, 0, 0.34) 0%,
-      rgba(255, 255, 255, 0.05) 1.4%,
-      rgba(0, 0, 0, 0.24) 3.2%,
-      rgba(255, 255, 255, 0.05) 4.4%,
-      rgba(0, 0, 0, 0.04) 6.2%,
-      transparent 9.5%
+      rgba(0, 0, 0, 0.36) 0%,
+      rgba(255, 255, 255, 0.04) 1.3%,
+      rgba(0, 0, 0, 0.28) 3.1%,
+      rgba(255, 255, 255, 0.03) 4.4%,
+      rgba(0, 0, 0, 0.06) 6.4%,
+      transparent 10%
     ),
-    /* Very gentle matte paper ambient falloff */
+    /* Top-left gallery ambient falloff & bottom-right warmth */
     linear-gradient(
-      155deg,
-      rgba(255, 255, 255, 0.04) 0%,
-      transparent 42%,
-      rgba(0, 0, 0, 0.12) 100%
-    ),
-    /* Fine dry woven buckram micro-grain */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.11'/%3E%3C/svg%3E");
-  background-size: 100% 100%, 100% 100%, 120px 120px;
+      152deg,
+      rgba(255, 251, 242, 0.05) 0%,
+      transparent 44%,
+      rgba(0, 0, 0, 0.14) 100%
+    );
 }
 
-/* Soft dry-paper diffuse illumination pool (subtle matte light, never glossy) */
-.book3d-glare {
+/* Dynamic Dual-Tone Hinge Bevel Glint + Crisp Fore-Edge Chamfer (Stripe Press Signature) */
+.book3d-hinge {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 5;
+  z-index: 25;
+  opacity: var(--hinge-glint);
+  background:
+    linear-gradient(
+      90deg,
+      transparent 0.9%,
+      rgba(255, 250, 238, 0.22) 1.6%,
+      transparent 2.4%,
+      transparent 3.9%,
+      rgba(255, 248, 232, 0.2) 4.5%,
+      transparent 5.5%,
+      transparent 98.4%,
+      rgba(255, 250, 238, 0.14) 99.4%,
+      rgba(0, 0, 0, 0.22) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 252, 244, 0.14) 0%,
+      transparent 2.2%,
+      transparent 97.8%,
+      rgba(0, 0, 0, 0.18) 100%
+    );
+}
+
+/* Material-Aware Sweeping Studio Specular Sheen + Cursor Key-Light Pool */
+.book3d-sheen {
+  --band-soft: 0.05;
+  --band-peak: 0.16;
+  --pool-peak: 0.14;
+  --pool-mid: 0.04;
+
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 26;
+  opacity: var(--sheen-opacity);
+  transition: opacity 0.35s ease;
+  background-image:
+    linear-gradient(
+      var(--sheen-angle),
+      transparent 18%,
+      rgba(255, 251, 240, var(--band-soft)) 41%,
+      rgba(255, 253, 246, var(--band-peak)) 50%,
+      rgba(255, 251, 240, var(--band-soft)) 59%,
+      transparent 82%
+    ),
+    radial-gradient(
+      ellipse 68% 58% at var(--glare-x) var(--glare-y),
+      rgba(255, 251, 240, var(--pool-peak)) 0%,
+      rgba(255, 251, 240, var(--pool-mid)) 38%,
+      transparent 74%
+    );
+  background-size: 250% 250%, 100% 100%;
+  background-position: var(--sheen-pos) 50%, center center;
+  mix-blend-mode: soft-light;
+}
+
+/* Localized Metallic Foil / Spot-UV / Kozo Silk Glint Layer */
+.book3d-foil-glint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 27;
   opacity: 0;
-  transition: opacity 0.3s ease;
-  background: radial-gradient(
-    circle at var(--glare-x, 30%) var(--glare-y, 25%),
-    rgba(255, 250, 238, 0.1) 0%,
-    rgba(255, 250, 238, 0.025) 38%,
-    transparent 72%
+  background-size: 260% 260%;
+  background-position: var(--sheen-pos) 50%;
+}
+
+/* ---- Per-Material Optical Calibration across all 8 Volumes ---- */
+
+/* 01. MySQL: Olive Buckram Cloth + Warm Burnished-Gold Foil Shimmer */
+.book3d-object[data-material="mysql"] .book3d-sheen {
+  --band-soft: 0.05;
+  --band-peak: 0.16;
+  --pool-peak: 0.14;
+  --pool-mid: 0.04;
+}
+.book3d-object[data-material="mysql"] .book3d-foil-glint {
+  opacity: calc(var(--sheen-opacity) * 0.24);
+  background-image: linear-gradient(
+    var(--sheen-angle),
+    transparent 34%,
+    rgba(246, 217, 131, 0.14) 46%,
+    rgba(255, 238, 178, 0.34) 50%,
+    rgba(246, 217, 131, 0.14) 54%,
+    transparent 66%
+  );
+  mix-blend-mode: color-dodge;
+}
+
+/* 02. RAG: Prussian Indigo Coarse Linen + Warm Copper Foil Glint */
+.book3d-object[data-material="rag"] .book3d-sheen {
+  --band-soft: 0.06;
+  --band-peak: 0.18;
+  --pool-peak: 0.16;
+  --pool-mid: 0.045;
+}
+.book3d-object[data-material="rag"] .book3d-foil-glint {
+  opacity: calc(var(--sheen-opacity) * 0.25);
+  background-image: linear-gradient(
+    var(--sheen-angle),
+    transparent 36%,
+    rgba(240, 184, 122, 0.15) 46%,
+    rgba(255, 224, 184, 0.36) 50%,
+    rgba(240, 184, 122, 0.15) 54%,
+    transparent 64%
+  );
+  mix-blend-mode: color-dodge;
+}
+
+/* 03. Redis: Florentine Ebru Marbled Paper + Satin Varnish Gallery Gloss */
+.book3d-object[data-material="redis"] .book3d-sheen {
+  --band-soft: 0.09;
+  --band-peak: 0.27;
+  --pool-peak: 0.21;
+  --pool-mid: 0.065;
+  mix-blend-mode: screen;
+}
+.book3d-object[data-material="redis"] .book3d-foil-glint {
+  opacity: calc(var(--sheen-opacity) * 0.19);
+  background-image: linear-gradient(
+    var(--sheen-angle),
+    transparent 41%,
+    rgba(255, 242, 212, 0.18) 48%,
+    rgba(255, 250, 236, 0.36) 50.5%,
+    rgba(255, 242, 212, 0.14) 53%,
+    transparent 60%
   );
   mix-blend-mode: soft-light;
 }
 
-/* 2. Back Cover (Matte) */
+/* 04. AI Agent Basics: Mineral Verdigris Washi + Satin Jade & Brass Foil */
+.book3d-object[data-material="agent"] .book3d-sheen {
+  --band-soft: 0.06;
+  --band-peak: 0.18;
+  --pool-peak: 0.16;
+  --pool-mid: 0.045;
+}
+.book3d-object[data-material="agent"] .book3d-foil-glint {
+  opacity: calc(var(--sheen-opacity) * 0.25);
+  background-image: linear-gradient(
+    var(--sheen-angle),
+    transparent 35%,
+    rgba(140, 206, 198, 0.15) 45%,
+    rgba(245, 208, 134, 0.34) 50%,
+    rgba(140, 206, 198, 0.14) 55%,
+    transparent 65%
+  );
+  mix-blend-mode: color-dodge;
+}
+
+/* 05. JUC: Swiss Cobalt Pressed Felt Board + Architectural Spot-UV Streak */
+.book3d-object[data-material="juc"] .book3d-sheen {
+  --band-soft: 0.045;
+  --band-peak: 0.15;
+  --pool-peak: 0.13;
+  --pool-mid: 0.035;
+}
+.book3d-object[data-material="juc"] .book3d-foil-glint {
+  opacity: calc(var(--sheen-opacity) * 0.28);
+  background-image: linear-gradient(
+    var(--sheen-angle),
+    transparent 43%,
+    rgba(255, 255, 255, 0.14) 48%,
+    rgba(255, 246, 214, 0.32) 50.2%,
+    rgba(232, 166, 56, 0.18) 52.2%,
+    transparent 57%
+  );
+  mix-blend-mode: overlay;
+}
+
+/* 06. Elasticsearch: Tuscan Ochre Unryu Mulberry + Sunlit Kozo Silk Shimmer */
+.book3d-object[data-material="elasticsearch"] .book3d-sheen {
+  --band-soft: 0.07;
+  --band-peak: 0.22;
+  --pool-peak: 0.18;
+  --pool-mid: 0.055;
+  mix-blend-mode: soft-light;
+}
+.book3d-object[data-material="elasticsearch"] .book3d-foil-glint {
+  opacity: calc(var(--sheen-opacity) * 0.26);
+  background-image: linear-gradient(
+    var(--sheen-angle),
+    transparent 34%,
+    rgba(255, 236, 186, 0.16) 46%,
+    rgba(255, 248, 224, 0.34) 50%,
+    rgba(255, 236, 186, 0.14) 54%,
+    transparent 66%
+  );
+  mix-blend-mode: screen;
+}
+
+/* 07. JVM: Espresso Morocco Pebble Leather + Oil-Tanned Satin Sheen & Copper Tooling */
+.book3d-object[data-material="jvm"] .book3d-sheen {
+  --band-soft: 0.1;
+  --band-peak: 0.3;
+  --pool-peak: 0.24;
+  --pool-mid: 0.07;
+  mix-blend-mode: soft-light;
+}
+.book3d-object[data-material="jvm"] .book3d-foil-glint {
+  opacity: calc(var(--sheen-opacity) * 0.32);
+  background-image: linear-gradient(
+    var(--sheen-angle),
+    transparent 35%,
+    rgba(227, 155, 75, 0.18) 46%,
+    rgba(255, 216, 162, 0.38) 50%,
+    rgba(227, 155, 75, 0.18) 54%,
+    transparent 65%
+  );
+  mix-blend-mode: color-dodge;
+}
+
+/* 08. Game Theory: Handmade Laid Cotton Rag + Dry Archival Raking Light */
+.book3d-object[data-material="game-theory"] .book3d-sheen {
+  --band-soft: 0.03;
+  --band-peak: 0.11;
+  --pool-peak: 0.1;
+  --pool-mid: 0.03;
+  mix-blend-mode: soft-light;
+}
+.book3d-object[data-material="game-theory"] .book3d-foil-glint {
+  opacity: calc(var(--sheen-opacity) * 0.14);
+  background-image: linear-gradient(
+    var(--sheen-angle),
+    transparent 36%,
+    rgba(255, 250, 238, 0.16) 48%,
+    rgba(255, 252, 246, 0.28) 50%,
+    rgba(255, 250, 238, 0.14) 52%,
+    transparent 64%
+  );
+  mix-blend-mode: soft-light;
+}
+
+/* 2. Back Cover (Matte + Subtle Studio Sweep) */
 .book3d-back {
   inset: 0;
   border-radius: 4px 1.5px 1.5px 4px;
   transform: rotateY(180deg) translateZ(var(--half-d));
   overflow: hidden;
-  backface-visibility: visible;
-  -webkit-backface-visibility: visible;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 -1px 3px rgba(0, 0, 0, 0.2);
+    inset 0 1px 0 rgba(255, 250, 238, 0.16),
+    inset 0 -1.5px 3px rgba(0, 0, 0, 0.24),
+    inset 1.5px 0 3px rgba(0, 0, 0, 0.18);
 }
 
 .book3d-back::before {
@@ -231,20 +460,38 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 3;
+  z-index: 25;
   background:
     linear-gradient(
       270deg,
-      rgba(0, 0, 0, 0.3) 0%,
-      rgba(255, 255, 255, 0.04) 1.6%,
-      rgba(0, 0, 0, 0.18) 3.4%,
-      transparent 8%
-    ),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.11'/%3E%3C/svg%3E");
-  background-size: 100% 100%, 120px 120px;
+      rgba(0, 0, 0, 0.32) 0%,
+      rgba(255, 250, 238, 0.08) 1.6%,
+      rgba(0, 0, 0, 0.2) 3.4%,
+      rgba(255, 250, 238, 0.05) 4.6%,
+      transparent 8.5%
+    );
 }
 
-/* 3. Velvety Dry Matte Flat-Back Spine (Stripe Press Square Cloth Spine, ZERO Gloss) */
+.book3d-back-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 26;
+  opacity: calc(var(--sheen-opacity) * 0.72);
+  background-image: linear-gradient(
+    calc(180deg - var(--sheen-angle)),
+    transparent 24%,
+    rgba(255, 251, 242, 0.05) 44%,
+    rgba(255, 253, 246, 0.16) 50%,
+    rgba(255, 251, 242, 0.05) 56%,
+    transparent 76%
+  );
+  background-size: 240% 240%;
+  background-position: calc(100% - var(--sheen-pos)) 50%;
+  mix-blend-mode: soft-light;
+}
+
+/* 3. Velvety Dry Matte Flat-Back Spine + Dynamic Studio Rim Catch-Light */
 .book3d-spine {
   top: 0;
   left: 0;
@@ -260,36 +507,35 @@
   justify-content: space-between;
   padding: 26px 0 22px;
   box-shadow:
-    inset 1px 0 0 rgba(255, 255, 255, 0.06),
-    inset -1px 0 0 rgba(0, 0, 0, 0.22);
+    inset 1px 0 0 rgba(255, 250, 238, 0.12),
+    inset -1px 0 0 rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 250, 238, 0.12);
 }
 
-/* Pure dry matte flat-board edge shading + uncoated cloth grain (NO shiny cylinder band!) */
+/* Flat-board edge shading + dynamic corner studio catch-light */
 .book3d-spine::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 4;
+  z-index: 6;
   background:
     linear-gradient(
       90deg,
       rgba(0, 0, 0, 0.24) 0%,
-      rgba(255, 255, 255, 0.03) 5%,
-      transparent 13%,
-      transparent 86%,
-      rgba(0, 0, 0, 0.08) 94%,
-      rgba(0, 0, 0, 0.3) 100%
+      rgba(255, 250, 238, calc(0.04 + var(--spine-glint) * 0.11)) 6%,
+      transparent 16%,
+      transparent 84%,
+      rgba(255, 250, 238, calc(var(--spine-glint) * 0.06)) 92%,
+      rgba(0, 0, 0, 0.32) 100%
     ),
     linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.04) 0%,
-      transparent 14%,
-      transparent 84%,
-      rgba(0, 0, 0, 0.16) 100%
-    ),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.12'/%3E%3C/svg%3E");
-  background-size: 100% 100%, 100% 100%, 120px 120px;
+      rgba(255, 251, 242, 0.06) 0%,
+      transparent 16%,
+      transparent 82%,
+      rgba(0, 0, 0, 0.18) 100%
+    );
 }
 
 /* 4. Fore-edge Recessed Ivory Paper Block */
@@ -320,7 +566,7 @@
     inset 0 -8px 14px rgba(0, 0, 0, 0.24);
 }
 
-/* 5. Top Paper Block */
+/* 5. Top Paper Block + Authentic Woven Silk Headband (堵头布) */
 .book3d-pages-top {
   top: 0;
   left: 2px;
@@ -345,7 +591,26 @@
     );
 }
 
-/* 6. Bottom Paper Block */
+.book3d-pages-top::before,
+.book3d-pages-bottom::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  width: 7px;
+  background: repeating-linear-gradient(
+    0deg,
+    #f3ede0 0px,
+    #f3ede0 2px,
+    var(--book-accent, #c89d54) 2px,
+    var(--book-accent, #c89d54) 4px
+  );
+  box-shadow: 1px 0 3px rgba(0, 0, 0, 0.28);
+  opacity: 0.92;
+}
+
+/* 6. Bottom Paper Block + Tailband */
 .book3d-pages-bottom {
   bottom: 0;
   left: 2px;
@@ -370,7 +635,7 @@
 }
 
 /* =========================================================
-   Zero-Reflow GPU Shelf Slot (Pure Transform Positioning)
+   Zero-Reflow GPU Shelf Slot & Stripe Press Choreography
    ========================================================= */
 .gpu-shelf-track {
   --track-h: clamp(360px, 60vh, 550px);
@@ -385,11 +650,12 @@
   top: 50%;
   perspective: 2100px;
   perspective-origin: 50% 46%;
-  will-change: transform;
+  will-change: transform, opacity;
   pointer-events: none;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Exact non-overlapping hit target per book (pure GPU translate3d) */
@@ -404,12 +670,107 @@
 }
 
 .gpu-book-hitbox[data-active="true"] {
-  cursor: grab;
+  cursor: pointer;
   z-index: 35;
 }
 
-.gpu-book-hitbox[data-active="true"]:active {
+.gpu-book-hitbox[data-active="true"].is-dragging {
   cursor: grabbing;
+}
+
+/* Shelf UI Chrome Enter / Exit Choreography */
+.shelf-chrome-top,
+.shelf-chrome-bottom {
+  transition:
+    opacity 0.28s cubic-bezier(0.32, 0, 0.67, 0),
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.55s ease-out;
+}
+
+.shelf-entering-book .shelf-chrome-top {
+  opacity: 0 !important;
+  transform: translate3d(0, -14px, 0);
+  pointer-events: none;
+}
+
+.shelf-entering-book .shelf-chrome-bottom {
+  opacity: 0 !important;
+  transform: translate3d(0, 14px, 0);
+  pointer-events: none;
+}
+
+.shelf-entering-book #floor-shadow-canvas {
+  opacity: 0;
+  transition: opacity 0.24s ease-out;
+}
+
+/* =========================================================
+   Stripe Press–Inspired View Transitions & Editorial Reveals
+   ========================================================= */
+::view-transition-group(pebble-active-book) {
+  animation-duration: 640ms;
+  animation-timing-function: cubic-bezier(0.25, 0.85, 0.25, 1);
+  z-index: 60;
+}
+
+::view-transition-old(pebble-active-book),
+::view-transition-new(pebble-active-book) {
+  animation-duration: 440ms;
+  animation-timing-function: cubic-bezier(0.25, 0.85, 0.25, 1);
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+}
+
+::view-transition-group(site-header) {
+  animation-duration: 480ms;
+  animation-timing-function: cubic-bezier(0.25, 0.85, 0.25, 1);
+  z-index: 80;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 480ms;
+  animation-timing-function: cubic-bezier(0.25, 0.85, 0.25, 1);
+}
+
+@keyframes pebbleRevealUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.volume-reveal {
+  opacity: 0;
+  animation: pebbleRevealUp 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+.volume-leaving .volume-reveal,
+.volume-leaving .volume-exit-fade {
+  animation: none !important;
+  opacity: 0 !important;
+  transform: translate3d(0, 10px, 0);
+  transition:
+    opacity 170ms cubic-bezier(0.32, 0, 0.67, 0),
+    transform 190ms cubic-bezier(0.32, 0, 0.67, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+  }
+  .volume-reveal {
+    animation: none !important;
+    opacity: 1 !important;
+  }
 }
 
 /* =========================================================
